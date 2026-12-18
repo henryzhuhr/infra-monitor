@@ -94,3 +94,15 @@ uv run --locked scripts/infra.py --help
 ## 开源协议
 
 本项目采用 [MIT License](LICENSE)。使用、修改或分发本项目时，请按协议保留版权声明和许可声明。上述第三方项目及其容器镜像各自适用其上游许可。
+
+## 告警
+
+Prometheus 将告警发送到内部 Alertmanager。默认接收器不发送外部通知，也不发布管理端口。启动后可在 Grafana 的 Explore 中查询 `ALERTS{alertstate="firing"}`，或运行以下命令查看 Alertmanager 当前收到的告警。
+
+```sh
+docker compose exec alertmanager amtool --alertmanager.url=http://localhost:9093 alert query
+```
+
+[告警规则](prometheus/rules/alerts.yml)覆盖主机指标采集失败（3 分钟）、网络探测采集失败（5 分钟）、目标探测失败（2 分钟）和多项探测确认的外网中断（2 分钟）。采集失败无法单独证明设备离线。外网中断沿用既有 WAN 诊断，证据不足时不会触发。
+
+如需外部通知，将 [默认配置](alertmanager/alertmanager.yml) 复制到忽略目录 `local/alertmanager.yml`，在该文件中配置接收器及路由，在本地 `.env` 中设置 `ALERTMANAGER_CONFIG=./local/alertmanager.yml`。确保容器用户可读，运行 `./scripts/check.sh --promtool` 校验后再重新创建 Alertmanager 容器。整站断网时外部通知可能无法送达。

@@ -1,0 +1,46 @@
+rule_files: [../prometheus/rules/alerts.yml]
+evaluation_interval: 15s
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'up{job="node",instance="test"}'
+        values: '0x12 1'
+      - series: 'up{job="network",instance="test",module="ping"}'
+        values: '1x8 0x21'
+      - series: 'probe_success{job="network",instance="test",module="ping"}'
+        values: '0x30'
+      - series: 'wan:outage:active'
+        values: '1x8 0'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: NodeExporterDown
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: NodeExporterDown
+        exp_alerts:
+          - exp_labels: {job: node, instance: test, severity: critical}
+            exp_annotations: {summary: "Cannot scrape node metrics from test"}
+      - eval_time: 3m15s
+        alertname: NodeExporterDown
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: NetworkProbeFailed
+        exp_alerts:
+          - exp_labels: {job: network, instance: test, module: ping, severity: warning}
+            exp_annotations: {summary: "ping probe failed for test"}
+      - eval_time: 3m
+        alertname: NetworkProbeFailed
+        exp_alerts: []
+      - eval_time: 7m15s
+        alertname: NetworkScrapeFailed
+        exp_alerts:
+          - exp_labels: {job: network, instance: test, module: ping, severity: warning}
+            exp_annotations: {summary: "Cannot collect ping probe for test"}
+      - eval_time: 2m
+        alertname: WanOutage
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations: {summary: "Multiple independent probes indicate a WAN outage"}
+      - eval_time: 3m
+        alertname: WanOutage
+        exp_alerts: []

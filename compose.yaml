@@ -28,6 +28,13 @@ services:
     volumes:
       - ./prometheus:/etc/prometheus:ro
       - metrics:/prometheus
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    restart: unless-stopped
+    command: ["--config.file=/etc/alertmanager/alertmanager.yml", "--storage.path=/alertmanager", "--cluster.listen-address="]
+    volumes:
+      - ${ALERTMANAGER_CONFIG:-./alertmanager/alertmanager.yml}:/etc/alertmanager/alertmanager.yml:ro
+      - alerts:/alertmanager
   blackbox:
     image: prom/blackbox-exporter:v0.27.0
     restart: unless-stopped
@@ -43,5 +50,6 @@ services:
     volumes:
       - /:/host:ro,rslave
 volumes:
+  alerts:
   metrics:
   grafana-data:
