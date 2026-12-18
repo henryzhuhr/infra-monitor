@@ -1,0 +1,21 @@
+- targets:
+    - "223.5.5.5"
+    - "119.29.29.29"
+  labels:
+    module: ping
+    scope: internet
+    __scrape_interval__: "30s"
+- targets:
+    - "223.5.5.5:53"
+    - "119.29.29.29:53"
+  labels:
+    module: dns
+    scope: public_dns
+    __scrape_interval__: "60s"
+- targets:
+    - "https://www.baidu.com/robots.txt"
+    - "https://www.qq.com/robots.txt"
+  labels:
+    module: wan_https
+    scope: domestic
+    __scrape_interval__: "5m"

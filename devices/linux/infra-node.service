@@ -1,0 +1,8 @@
+[Unit]
+Description=Local Node Exporter
+
+[Service]
+ExecStart=%h/infra-monitor/bin/node_exporter --web.listen-address=127.0.0.1:19100 --collector.processes --collector.drm --no-collector.rapl --no-collector.powersupplyclass
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes

@@ -1,0 +1,855 @@
+{
+  "uid": "wan-review",
+  "title": "网络故障复盘",
+  "schemaVersion": 39,
+  "timezone": "browser",
+  "refresh": "15s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "当前判断",
+      "description": "仅判断本地网关、国内公网与公共 DNS。海外站点及中间跳单独观察。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "wan:diagnosis:code",
+          "legendFormat": "当前判断",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "暂无样本",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 1,
+                "color": "red"
+              },
+              {
+                "value": 2,
+                "color": "red"
+              },
+              {
+                "value": 3,
+                "color": "orange"
+              },
+              {
+                "value": 4,
+                "color": "orange"
+              },
+              {
+                "value": 5,
+                "color": "orange"
+              },
+              {
+                "value": 6,
+                "color": "gray"
+              },
+              {
+                "value": 7,
+                "color": "orange"
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "正常",
+                  "color": "green",
+                  "index": 0
+                },
+                "1": {
+                  "text": "网关未响应",
+                  "color": "red",
+                  "index": 1
+                },
+                "2": {
+                  "text": "疑似外网中断",
+                  "color": "red",
+                  "index": 2
+                },
+                "3": {
+                  "text": "公共 DNS 异常",
+                  "color": "orange",
+                  "index": 3
+                },
+                "4": {
+                  "text": "多站 HTTPS 异常",
+                  "color": "orange",
+                  "index": 4
+                },
+                "5": {
+                  "text": "仅公网 Ping 异常",
+                  "color": "orange",
+                  "index": 5
+                },
+                "6": {
+                  "text": "采集不足",
+                  "color": "gray",
+                  "index": 6
+                },
+                "7": {
+                  "text": "部分目标异常",
+                  "color": "orange",
+                  "index": 7
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "疑似中断开始次数",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "sum_over_time(wan:outage:start[$__range]) or (0 * count_over_time(wan:outage:active[$__range]))",
+          "legendFormat": "疑似中断开始次数",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "暂无样本",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "id": 2,
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "疑似中断累计 · 估算",
+      "description": "按 15 秒评估间隔估算。采集缺口不计入中断。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "15 * sum_over_time(wan:outage:active[$__range])",
+          "legendFormat": "疑似中断累计 · 估算",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "暂无样本",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "id": 3,
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "采集失败目标",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "sum(1-up{job=\"network\"})",
+          "legendFormat": "采集失败目标",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "暂无样本",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 1,
+                "color": "red"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "id": 4,
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "type": "state-timeline",
+      "title": "故障时间线 · 拖选异常区间联查",
+      "description": "状态按最近一次样本判断。疑似外网中断要求网关可达且公网 Ping、公共 DNS、国内 HTTPS 三组全部失败。不能据此断定具体故障设备。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "wan:diagnosis:code",
+          "legendFormat": "判断",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "rowHeight": 0.85,
+        "alignValue": "center",
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "暂无样本",
+          "decimals": 0,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "正常",
+                  "color": "green",
+                  "index": 0
+                },
+                "1": {
+                  "text": "网关未响应",
+                  "color": "red",
+                  "index": 1
+                },
+                "2": {
+                  "text": "疑似外网中断",
+                  "color": "red",
+                  "index": 2
+                },
+                "3": {
+                  "text": "公共 DNS 异常",
+                  "color": "orange",
+                  "index": 3
+                },
+                "4": {
+                  "text": "多站 HTTPS 异常",
+                  "color": "orange",
+                  "index": 4
+                },
+                "5": {
+                  "text": "仅公网 Ping 异常",
+                  "color": "orange",
+                  "index": 5
+                },
+                "6": {
+                  "text": "采集不足",
+                  "color": "gray",
+                  "index": 6
+                },
+                "7": {
+                  "text": "部分目标异常",
+                  "color": "orange",
+                  "index": 7
+                }
+              }
+            }
+          ],
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "spanNulls": false
+          },
+          "min": 0,
+          "max": 7
+        },
+        "overrides": []
+      },
+      "id": 5,
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 4
+      }
+    },
+    {
+      "type": "state-timeline",
+      "title": "局域网与设备",
+      "description": "灰色或空白表示缺少采样。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "probe_success{job=\"network\",module=~\"ping|ssh\",scope!=\"internet\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "rowHeight": 0.85,
+        "alignValue": "center",
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "暂无样本",
+          "decimals": 0,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "失败",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "正常",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "spanNulls": false
+          },
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "id": 6,
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 5
+      }
+    },
+    {
+      "type": "state-timeline",
+      "title": "公网 Ping",
+      "description": "灰色或空白表示缺少采样。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "probe_success{job=\"network\",scope=\"internet\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "rowHeight": 0.85,
+        "alignValue": "center",
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "暂无样本",
+          "decimals": 0,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "失败",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "正常",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "spanNulls": false
+          },
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "id": 7,
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 5
+      }
+    },
+    {
+      "type": "state-timeline",
+      "title": "公共 DNS",
+      "description": "灰色或空白表示缺少采样。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "probe_success{job=\"network\",scope=\"public_dns\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "rowHeight": 0.85,
+        "alignValue": "center",
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "暂无样本",
+          "decimals": 0,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "失败",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "正常",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "spanNulls": false
+          },
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "id": 8,
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 5
+      }
+    },
+    {
+      "type": "state-timeline",
+      "title": "国内 HTTPS",
+      "description": "灰色或空白表示缺少采样。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "probe_success{job=\"network\",scope=\"domestic\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "rowHeight": 0.85,
+        "alignValue": "center",
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "暂无样本",
+          "decimals": 0,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "失败",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "正常",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "spanNulls": false
+          },
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "id": 9,
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 5
+      }
+    },
+    {
+      "type": "state-timeline",
+      "title": "海外服务",
+      "description": "灰色或空白表示缺少采样。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "probe_success{job=\"network\",scope=\"overseas\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "rowHeight": 0.85,
+        "alignValue": "center",
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "暂无样本",
+          "decimals": 0,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "失败",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "正常",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "spanNulls": false
+          },
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "id": 10,
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 5
+      }
+    },
+    {
+      "type": "state-timeline",
+      "title": "采集器状态",
+      "description": "灰色或空白表示缺少采样。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "up{job=\"network\",module=~\"ping|dns|wan_https\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "rowHeight": 0.85,
+        "alignValue": "center",
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "暂无样本",
+          "decimals": 0,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "失败",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "正常",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "spanNulls": false
+          },
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "id": 11,
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 10
+      }
+    }
+  ],
+  "links": [
+    {
+      "type": "link",
+      "title": "网络总览",
+      "url": "/d/network-overview",
+      "keepTime": true,
+      "includeVars": false,
+      "icon": "dashboard"
+    },
+    {
+      "type": "link",
+      "title": "公网连通性",
+      "url": "/d/wan-public",
+      "keepTime": true,
+      "includeVars": false,
+      "icon": "dashboard"
+    },
+    {
+      "type": "link",
+      "title": "宽带与运营商",
+      "url": "/d/wan-uplink",
+      "keepTime": true,
+      "includeVars": false,
+      "icon": "dashboard"
+    },
+    {
+      "type": "link",
+      "title": "互联网服务质量",
+      "url": "/d/wan-https",
+      "keepTime": true,
+      "includeVars": false,
+      "icon": "dashboard"
+    },
+    {
+      "type": "link",
+      "title": "DNS 解析",
+      "url": "/d/dns-detail",
+      "keepTime": true,
+      "includeVars": false,
+      "icon": "dashboard"
+    }
+  ]
+}

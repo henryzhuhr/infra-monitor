@@ -1,0 +1,31 @@
+nodes:
+  gateway:
+    name: 局域网网关
+    role: router
+    scope: lan
+  monitor:
+    name: 监控节点
+    role: monitoring
+    device: linux
+    hostname: monitor
+  worker:
+    name: 计算节点
+    role: server
+    device: linux
+    hostname: worker
+    ssh: compute
+  resolver:
+    name: 首选解析器
+    role: dns
+    scope: public_dns
+    ping: internet
+edges:
+  - from: gateway
+    to: monitor
+    type: network
+  - from: gateway
+    to: worker
+    type: network
+  - from: worker
+    to: resolver
+    type: dns

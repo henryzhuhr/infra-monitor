@@ -1,0 +1,31 @@
+- targets:
+    - "192.0.2.1"
+  labels:
+    module: ping
+    scope: lan
+- targets:
+    - "192.0.2.20:22"
+  labels:
+    module: ssh
+    scope: compute
+- targets:
+    - "198.51.100.53"
+    - "203.0.113.53"
+  labels:
+    module: ping
+    scope: internet
+    __scrape_interval__: "30s"
+- targets:
+    - "198.51.100.53:53"
+    - "203.0.113.53:53"
+  labels:
+    module: dns
+    scope: public_dns
+    __scrape_interval__: "60s"
+- targets:
+    - "https://one.example.org/"
+    - "https://two.example.org/"
+  labels:
+    module: wan_https
+    scope: domestic
+    __scrape_interval__: "5m"

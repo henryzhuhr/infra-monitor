@@ -1,0 +1,21 @@
+- targets:
+    - "1.1.1.1"
+    - "8.8.8.8"
+  labels:
+    module: ping
+    scope: internet
+    __scrape_interval__: "30s"
+- targets:
+    - "1.1.1.1:53"
+    - "8.8.8.8:53"
+  labels:
+    module: dns
+    scope: public_dns
+    __scrape_interval__: "60s"
+- targets:
+    - "https://www.cloudflare.com/robots.txt"
+    - "https://www.google.com/robots.txt"
+  labels:
+    module: wan_https
+    scope: overseas
+    __scrape_interval__: "5m"

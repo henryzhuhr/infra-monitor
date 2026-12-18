@@ -1,0 +1,37 @@
+groups:
+  - name: wan
+    interval: 15s
+    rules:
+      - record: wan:available:ratio
+        expr: |
+          avg by (scope) (
+            probe_success{job="network",scope=~"lan|internet|public_dns|domestic|overseas"}
+            and on (job, instance, module, scope) (up{job="network"} == 1)
+          )
+      # Require independent external evidence before reporting a possible outage.
+      - record: wan:diagnosis:code
+        expr: |
+          (vector(6) unless (
+            (count(wan:available:ratio{scope=~"lan|internet|public_dns|domestic"}) == 4)
+            and (count(probe_success{job="network",scope="internet"}) >= 2)
+            and (count(probe_success{job="network",scope="domestic"}) >= 2)
+            and (min(up{job="network",scope=~"lan|internet|public_dns|domestic"}) == 1)
+            and (count(up{job="network",scope=~"lan|internet|public_dns|domestic"})
+              == count(probe_success{job="network",scope=~"lan|internet|public_dns|domestic"}))
+          ))
+          or (vector(1) and (min(wan:available:ratio{scope="lan"}) == 0))
+          or (vector(2) and (max(wan:available:ratio{scope="internet"}) == 0)
+            and (max(wan:available:ratio{scope="domestic"}) == 0)
+            and (max(wan:available:ratio{scope="public_dns"}) == 0))
+          or (vector(3) and (max(wan:available:ratio{scope="public_dns"}) == 0))
+          or (vector(4) and (min(wan:available:ratio{scope="domestic"}) < 0.5))
+          or (vector(5) and (min(wan:available:ratio{scope="internet"}) < 1)
+            and (min(wan:available:ratio{scope=~"domestic|public_dns"}) == 1))
+          or (vector(7) and (min(wan:available:ratio{scope=~"domestic|public_dns"}) < 1))
+          or vector(0)
+      - record: wan:outage:active
+        expr: |
+          (wan:diagnosis:code == bool 2) unless (wan:diagnosis:code == 6)
+      - record: wan:outage:start
+        expr: |
+          (wan:outage:active == 1) and (wan:outage:active offset 15s == 0)

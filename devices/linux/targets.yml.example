@@ -1,0 +1,2 @@
+- targets: ["node:9100"]
+  labels: {device: linux}

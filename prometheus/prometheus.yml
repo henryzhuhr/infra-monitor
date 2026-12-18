@@ -1,0 +1,21 @@
+global:
+  scrape_interval: 60s
+rule_files: ["rules/*.yml"]
+scrape_configs:
+  - job_name: node
+    file_sd_configs:
+      - files: ["targets/hosts*.local.yml"]
+  - job_name: network
+    scrape_interval: 15s
+    file_sd_configs:
+      - files: ["targets/network*.local.yml"]
+    metrics_path: /probe
+    relabel_configs:
+      - source_labels: [module]
+        target_label: __param_module
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115

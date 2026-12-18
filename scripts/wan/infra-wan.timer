@@ -1,0 +1,9 @@
+[Unit]
+Description=Sample IPv4 uplink once a minute
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

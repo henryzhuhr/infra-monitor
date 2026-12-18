@@ -1,0 +1,14 @@
+- targets:
+    - "1.1.1.1"
+    - "9.9.9.9"
+  labels:
+    module: ping
+    scope: internet
+    __scrape_interval__: "30s"
+- targets:
+    - "1.1.1.1:53"
+    - "9.9.9.9:53"
+  labels:
+    module: dns
+    scope: public_dns
+    __scrape_interval__: "60s"

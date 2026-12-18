@@ -1,0 +1,1290 @@
+{
+  "apiVersion": "dashboard.grafana.app/v2beta1",
+  "kind": "Dashboard",
+  "metadata": {
+    "name": "device-overview"
+  },
+  "spec": {
+    "annotations": [
+      {
+        "kind": "AnnotationQuery",
+        "spec": {
+          "query": {
+            "kind": "DataQuery",
+            "group": "grafana",
+            "version": "v0",
+            "datasource": {
+              "name": "-- Grafana --"
+            },
+            "spec": {}
+          },
+          "enable": true,
+          "hide": true,
+          "iconColor": "rgba(0, 211, 255, 1)",
+          "name": "Annotations & Alerts",
+          "builtIn": true,
+          "legacyOptions": {
+            "type": "dashboard"
+          }
+        }
+      }
+    ],
+    "cursorSync": "Off",
+    "editable": true,
+    "elements": {
+      "panel-1075": {
+        "kind": "Panel",
+        "spec": {
+          "id": 1075,
+          "title": "在线状态",
+          "description": "在线表示 Prometheus 能成功抓取该设备。离线也可能由网络或采集服务异常引起。",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "(up{job=\"node\"}) * on(instance) group_left(display) (0 * label_replace(label_replace(label_replace(up{job=\"node\"}, \"display\", \"$1\", \"instance\", \"(.+)\"), \"display\", \"树莓派\", \"device\", \"raspberry\"), \"display\", \"$1\", \"hostname\", \"(.+)\") + 1)",
+                        "instant": false,
+                        "legendFormat": "{{display}}",
+                        "range": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "min": 0,
+                  "max": 1,
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "text": "离线",
+                          "color": "red",
+                          "index": 0
+                        },
+                        "1": {
+                          "text": "在线",
+                          "color": "green",
+                          "index": 1
+                        }
+                      }
+                    }
+                  ],
+                  "noValue": "暂无数据",
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineInterpolation": "stepAfter"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-1076": {
+        "kind": "Panel",
+        "spec": {
+          "id": 1076,
+          "title": "启动后运行时间",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "node_time_seconds{job=\"node\"}-node_boot_time_seconds{job=\"node\"}",
+                        "instant": false,
+                        "legendFormat": "{{instance}}",
+                        "range": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "s",
+                  "noValue": "暂无数据"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-1080": {
+        "kind": "Panel",
+        "spec": {
+          "id": 1080,
+          "title": "CPU 使用率",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "(100 - 100 * avg by(instance)(rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\"}[5m]))) * on(instance) group_left(display) (0 * label_replace(label_replace(label_replace(up{job=\"node\"}, \"display\", \"$1\", \"instance\", \"(.+)\"), \"display\", \"树莓派\", \"device\", \"raspberry\"), \"display\", \"$1\", \"hostname\", \"(.+)\") + 1)",
+                        "instant": false,
+                        "legendFormat": "{{display}}",
+                        "range": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 1,
+                  "noValue": "暂无数据"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-1081": {
+        "kind": "Panel",
+        "spec": {
+          "id": 1081,
+          "title": "内存使用率",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "(100*(1-node_memory_MemAvailable_bytes{job=\"node\"}/node_memory_MemTotal_bytes{job=\"node\"})) * on(instance) group_left(display) (0 * label_replace(label_replace(label_replace(up{job=\"node\"}, \"display\", \"$1\", \"instance\", \"(.+)\"), \"display\", \"树莓派\", \"device\", \"raspberry\"), \"display\", \"$1\", \"hostname\", \"(.+)\") + 1)",
+                        "instant": false,
+                        "legendFormat": "{{display}}",
+                        "range": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 1,
+                  "noValue": "暂无数据"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-1082": {
+        "kind": "Panel",
+        "spec": {
+          "id": 1082,
+          "title": "GPU 使用率",
+          "description": "仅显示有负载读数的设备。多显卡主机取当前最忙的显卡。",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "(max by(instance) (node_drm_gpu_busy_percent{job=\"node\"} or jetson_gpu_busy_percent{job=\"node\"})) * on(instance) group_left(display) (0 * label_replace(label_replace(label_replace(up{job=\"node\"}, \"display\", \"$1\", \"instance\", \"(.+)\"), \"display\", \"树莓派\", \"device\", \"raspberry\"), \"display\", \"$1\", \"hostname\", \"(.+)\") + 1)",
+                        "instant": false,
+                        "legendFormat": "{{display}}",
+                        "range": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 1,
+                  "noValue": "暂无数据"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-1084": {
+        "kind": "Panel",
+        "spec": {
+          "id": 1084,
+          "title": "磁盘占用 · 根分区",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "(100*(1-node_filesystem_avail_bytes{job=\"node\",mountpoint=\"/\"}/node_filesystem_size_bytes{job=\"node\",mountpoint=\"/\"})) * on(instance) group_left(display) (0 * label_replace(label_replace(label_replace(up{job=\"node\"}, \"display\", \"$1\", \"instance\", \"(.+)\"), \"display\", \"树莓派\", \"device\", \"raspberry\"), \"display\", \"$1\", \"hostname\", \"(.+)\") + 1)",
+                        "instant": false,
+                        "legendFormat": "{{display}}",
+                        "range": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 1,
+                  "noValue": "暂无数据"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-1085": {
+        "kind": "Panel",
+        "spec": {
+          "id": 1085,
+          "title": "温度 · 最高读数",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "(max by(instance)(node_hwmon_temp_celsius{job=\"node\"} or node_thermal_zone_temp{job=\"node\"} or pi_pmic_temperature_celsius{job=\"node\"})) * on(instance) group_left(display) (0 * label_replace(label_replace(label_replace(up{job=\"node\"}, \"display\", \"$1\", \"instance\", \"(.+)\"), \"display\", \"树莓派\", \"device\", \"raspberry\"), \"display\", \"$1\", \"hostname\", \"(.+)\") + 1)",
+                        "instant": false,
+                        "legendFormat": "{{display}}",
+                        "range": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "celsius",
+                  "decimals": 1,
+                  "noValue": "暂无数据"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-1200": {
+        "kind": "Panel",
+        "spec": {
+          "id": 1200,
+          "title": "在线状态",
+          "description": "探测失败时显示离线或采集异常，可能由主机、网络或采集服务引起。",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "(up{job=\"node\"}) * on(instance) group_left(display) (0 * label_replace(label_replace(label_replace(up{job=\"node\"}, \"display\", \"$1\", \"instance\", \"(.+)\"), \"display\", \"树莓派\", \"device\", \"raspberry\"), \"display\", \"$1\", \"hostname\", \"(.+)\") + 1)",
+                        "instant": true,
+                        "legendFormat": "{{display}}",
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "vertical",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "values": false
+                },
+                "textMode": "value_and_name",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "min": 0,
+                  "max": 1,
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "text": "离线或采集异常",
+                          "color": "red",
+                          "index": 0
+                        },
+                        "1": {
+                          "text": "在线",
+                          "color": "green",
+                          "index": 1
+                        }
+                      }
+                    }
+                  ],
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "noValue": "无采集数据",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "red"
+                      },
+                      {
+                        "value": 1,
+                        "color": "green"
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-1201": {
+        "kind": "Panel",
+        "spec": {
+          "id": 1201,
+          "title": "CPU 使用率",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "(100 - 100 * avg by(instance)(rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\"}[5m]))) * on(instance) group_left(display) (0 * label_replace(label_replace(label_replace(up{job=\"node\"}, \"display\", \"$1\", \"instance\", \"(.+)\"), \"display\", \"树莓派\", \"device\", \"raspberry\"), \"display\", \"$1\", \"hostname\", \"(.+)\") + 1)",
+                        "instant": true,
+                        "legendFormat": "{{display}}",
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "vertical",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "values": false
+                },
+                "textMode": "value_and_name",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 1,
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "noValue": "暂无数据"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-1202": {
+        "kind": "Panel",
+        "spec": {
+          "id": 1202,
+          "title": "GPU 使用率",
+          "description": "仅显示有负载读数的设备。多显卡主机取当前最忙的显卡。",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "(max by(instance) (node_drm_gpu_busy_percent{job=\"node\"} or jetson_gpu_busy_percent{job=\"node\"})) * on(instance) group_left(display) (0 * label_replace(label_replace(label_replace(up{job=\"node\"}, \"display\", \"$1\", \"instance\", \"(.+)\"), \"display\", \"树莓派\", \"device\", \"raspberry\"), \"display\", \"$1\", \"hostname\", \"(.+)\") + 1)",
+                        "instant": true,
+                        "legendFormat": "{{display}}",
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "vertical",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "values": false
+                },
+                "textMode": "value_and_name",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 1,
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "noValue": "暂无数据"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-1203": {
+        "kind": "Panel",
+        "spec": {
+          "id": 1203,
+          "title": "内存使用率",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "(100*(1-node_memory_MemAvailable_bytes{job=\"node\"}/node_memory_MemTotal_bytes{job=\"node\"})) * on(instance) group_left(display) (0 * label_replace(label_replace(label_replace(up{job=\"node\"}, \"display\", \"$1\", \"instance\", \"(.+)\"), \"display\", \"树莓派\", \"device\", \"raspberry\"), \"display\", \"$1\", \"hostname\", \"(.+)\") + 1)",
+                        "instant": true,
+                        "legendFormat": "{{display}}",
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "vertical",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "values": false
+                },
+                "textMode": "value_and_name",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 1,
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "noValue": "暂无数据"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-1204": {
+        "kind": "Panel",
+        "spec": {
+          "id": 1204,
+          "title": "磁盘占用 · 根分区",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "(100*(1-node_filesystem_avail_bytes{job=\"node\",mountpoint=\"/\"}/node_filesystem_size_bytes{job=\"node\",mountpoint=\"/\"})) * on(instance) group_left(display) (0 * label_replace(label_replace(label_replace(up{job=\"node\"}, \"display\", \"$1\", \"instance\", \"(.+)\"), \"display\", \"树莓派\", \"device\", \"raspberry\"), \"display\", \"$1\", \"hostname\", \"(.+)\") + 1)",
+                        "instant": true,
+                        "legendFormat": "{{display}}",
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "vertical",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "values": false
+                },
+                "textMode": "value_and_name",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 1,
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "noValue": "暂无数据"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-1205": {
+        "kind": "Panel",
+        "spec": {
+          "id": 1205,
+          "title": "温度 · 最高读数",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "(max by(instance)(node_hwmon_temp_celsius{job=\"node\"} or node_thermal_zone_temp{job=\"node\"} or pi_pmic_temperature_celsius{job=\"node\"})) * on(instance) group_left(display) (0 * label_replace(label_replace(label_replace(up{job=\"node\"}, \"display\", \"$1\", \"instance\", \"(.+)\"), \"display\", \"树莓派\", \"device\", \"raspberry\"), \"display\", \"$1\", \"hostname\", \"(.+)\") + 1)",
+                        "instant": true,
+                        "legendFormat": "{{display}}",
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "vertical",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "values": false
+                },
+                "textMode": "value_and_name",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "celsius",
+                  "decimals": 1,
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "noValue": "暂无数据"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "layout": {
+      "kind": "RowsLayout",
+      "spec": {
+        "rows": [
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": "",
+              "collapse": false,
+              "hideHeader": true,
+              "layout": {
+                "kind": "AutoGridLayout",
+                "spec": {
+                  "columnWidthMode": "custom",
+                  "columnWidth": 180,
+                  "rowHeightMode": "custom",
+                  "rowHeight": 180,
+                  "maxColumnCount": 6,
+                  "items": [
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-1200"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-1201"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-1202"
+                        },
+                        "conditionalRendering": {
+                          "kind": "ConditionalRenderingGroup",
+                          "spec": {
+                            "visibility": "show",
+                            "condition": "and",
+                            "items": [
+                              {
+                                "kind": "ConditionalRenderingData",
+                                "spec": {
+                                  "value": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-1203"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-1204"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-1205"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": "设备趋势",
+              "collapse": false,
+              "layout": {
+                "kind": "AutoGridLayout",
+                "spec": {
+                  "columnWidthMode": "custom",
+                  "columnWidth": 390,
+                  "rowHeightMode": "custom",
+                  "rowHeight": 268,
+                  "maxColumnCount": 3,
+                  "items": [
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-1075"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-1080"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-1082"
+                        },
+                        "conditionalRendering": {
+                          "kind": "ConditionalRenderingGroup",
+                          "spec": {
+                            "visibility": "show",
+                            "condition": "and",
+                            "items": [
+                              {
+                                "kind": "ConditionalRenderingData",
+                                "spec": {
+                                  "value": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-1081"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-1084"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-1085"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": "运行时间",
+              "collapse": false,
+              "layout": {
+                "kind": "AutoGridLayout",
+                "spec": {
+                  "columnWidthMode": "custom",
+                  "columnWidth": 390,
+                  "rowHeightMode": "custom",
+                  "rowHeight": 268,
+                  "maxColumnCount": 3,
+                  "items": [
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-1076"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "links": [
+      {
+        "title": "基础设施总览",
+        "type": "link",
+        "icon": "dashboard",
+        "tooltip": "",
+        "url": "/d/infra-overview",
+        "tags": [],
+        "asDropdown": false,
+        "targetBlank": false,
+        "includeVars": false,
+        "keepTime": true
+      },
+      {
+        "title": "网络总览",
+        "type": "link",
+        "icon": "dashboard",
+        "tooltip": "",
+        "url": "/d/network-overview",
+        "tags": [],
+        "asDropdown": false,
+        "targetBlank": false,
+        "includeVars": false,
+        "keepTime": true
+      },
+      {
+        "title": "服务总览",
+        "type": "link",
+        "icon": "dashboard",
+        "tooltip": "",
+        "url": "/d/service-overview",
+        "tags": [],
+        "asDropdown": false,
+        "targetBlank": false,
+        "includeVars": false,
+        "keepTime": true
+      },
+      {
+        "title": "Linux 主机",
+        "type": "link",
+        "icon": "dashboard",
+        "tooltip": "",
+        "url": "/d/linux-host",
+        "tags": [],
+        "asDropdown": false,
+        "targetBlank": false,
+        "includeVars": false,
+        "keepTime": true
+      },
+      {
+        "title": "Jetson 设备健康",
+        "type": "link",
+        "icon": "dashboard",
+        "tooltip": "",
+        "url": "/d/jetson-health",
+        "tags": [],
+        "asDropdown": false,
+        "targetBlank": false,
+        "includeVars": false,
+        "keepTime": true
+      }
+    ],
+    "liveNow": false,
+    "preload": false,
+    "tags": [],
+    "timeSettings": {
+      "timezone": "browser",
+      "from": "now-6h",
+      "to": "now",
+      "autoRefresh": "30s",
+      "autoRefreshIntervals": [
+        "5s",
+        "10s",
+        "30s",
+        "1m",
+        "5m",
+        "15m",
+        "30m",
+        "1h",
+        "2h",
+        "1d"
+      ],
+      "hideTimepicker": false,
+      "fiscalYearStartMonth": 0
+    },
+    "title": "设备总览",
+    "variables": []
+  }
+}

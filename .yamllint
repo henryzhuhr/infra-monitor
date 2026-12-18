@@ -1,0 +1,10 @@
+extends: default
+rules:
+  document-start: disable
+  # PromQL expressions and container commands can span long lines.
+  line-length: disable
+  comments:
+    min-spaces-from-content: 1
+  indentation:
+    spaces: 2
+    indent-sequences: true

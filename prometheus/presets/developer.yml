@@ -1,0 +1,8 @@
+- targets:
+    - "https://github.com/robots.txt"
+    - "https://registry.npmjs.org/"
+    - "https://pypi.org/robots.txt"
+  labels:
+    module: wan_https
+    scope: developer
+    __scrape_interval__: "5m"

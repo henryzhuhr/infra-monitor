@@ -1,0 +1,18 @@
+[Unit]
+Description=Jetson hardware metrics
+StartLimitIntervalSec=120
+StartLimitBurst=4
+
+[Service]
+EnvironmentFile=%h/.config/infra-jetson.env
+ExecStart=/usr/bin/python3 -B %h/infra-monitor/devices/jetson/collector.py
+Restart=on-failure
+RestartSec=45
+NoNewPrivileges=yes
+Nice=15
+CPUQuota=5%
+MemoryMax=48M
+TasksMax=4
+
+[Install]
+WantedBy=default.target

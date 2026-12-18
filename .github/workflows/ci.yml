@@ -1,0 +1,49 @@
+name: CI
+"on":
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      COMPOSE_PROJECT_NAME: infra-ci
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@e06108dd0aef18192324c70427afc47652e63a82 # v7.5.0
+        with:
+          version: "0.11.16"
+      - name: Install validation tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ruby shellcheck
+          uv sync --locked
+      - name: Lint YAML, Shell, Python and Ruby
+        run: uv run --locked ./scripts/lint.sh
+      - name: Validate version and tag
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            uv run --locked python scripts/check-release.py "$GITHUB_REF_NAME"
+          else
+            uv run --locked python scripts/check-release.py
+          fi
+      - name: Check configuration and scripts
+        run: |
+          uv run --locked python -m compileall -q devices scripts
+          uv run --locked python -m unittest discover -s tests
+          uv run --locked scripts/infra.py check --config examples/network
+      - name: Test a clean deployment and metric collection
+        run: |
+          uv run --locked --no-dev scripts/network-presets.py --apply none
+          uv run --locked --no-dev ./scripts/deploy.sh
+          uv run --locked --no-dev python tests/smoke.py
+      - name: Remove the test stack
+        if: always()
+        run: GRAFANA_ADMIN_PASSWORD=validation-only docker compose down --volumes

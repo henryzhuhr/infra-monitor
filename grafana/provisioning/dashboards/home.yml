@@ -1,0 +1,28 @@
+apiVersion: 1
+providers:
+  - name: home
+    type: file
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards/home
+  - name: network
+    type: file
+    folder: "01 · Network"
+    folderUid: network
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards/network
+  - name: services
+    type: file
+    folder: "02 · Services"
+    folderUid: services
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards/services
+  - name: devices
+    type: file
+    folder: "03 · Devices"
+    folderUid: devices
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards/devices

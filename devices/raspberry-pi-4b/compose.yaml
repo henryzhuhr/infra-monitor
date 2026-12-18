@@ -1,0 +1,4 @@
+services:
+  grafana:
+    volumes:
+      - ./devices/raspberry-pi-4b/dashboard.json:/etc/grafana/dashboards/devices/pi.json:ro

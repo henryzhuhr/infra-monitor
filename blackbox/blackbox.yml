@@ -1,0 +1,37 @@
+modules:
+  ping:
+    prober: icmp
+    timeout: 4s
+    icmp:
+      preferred_ip_protocol: ip4
+  ssh:
+    prober: tcp
+    timeout: 5s
+    tcp:
+      preferred_ip_protocol: ip4
+      query_response:
+        - expect: "^SSH-"
+  tcp:
+    prober: tcp
+    timeout: 5s
+  http:
+    prober: http
+    timeout: 5s
+  https:
+    prober: http
+    timeout: 5s
+    http:
+      fail_if_not_ssl: true
+  dns:
+    prober: dns
+    timeout: 5s
+    dns:
+      query_name: example.org
+      query_type: A
+  wan_https:
+    prober: http
+    timeout: 6s
+    http:
+      preferred_ip_protocol: ip4
+      fail_if_not_ssl: true
+      method: HEAD

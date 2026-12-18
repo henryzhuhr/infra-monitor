@@ -1,0 +1,20 @@
+.env
+.env.*
+!.env.example
+.DS_Store
+*.pem
+*.key
+*.log
+data/
+
+/local/
+/prometheus/targets/*.local.yml
+/compose.override.yaml
+
+# Generated private Grafana dashboards
+/grafana/dashboards/**/*.local.json
+
+/.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/

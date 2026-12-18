@@ -1,0 +1,578 @@
+{
+  "uid": "dns-detail",
+  "title": "DNS 解析",
+  "schemaVersion": 39,
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1030,
+      "title": "已配置目标",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "count(up{job=\"network\",instance=~\"$target\",module=~\"dns\"}) or vector(0)",
+          "refId": "A",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "暂无数据",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "id": 1031,
+      "title": "当前探测失败",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "sum(1 - probe_success{job=\"network\",instance=~\"$target\",module=~\"dns\"})",
+          "refId": "A",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "暂无数据",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 1,
+                "color": "red"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "id": 1032,
+      "title": "成功率 · 5 分钟",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "avg(avg_over_time(probe_success{job=\"network\",instance=~\"$target\",module=~\"dns\"}[5m])) * 100",
+          "refId": "A",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "暂无数据",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "id": 1033,
+      "title": "平均探测耗时",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "avg(probe_duration_seconds{job=\"network\",instance=~\"$target\",module=~\"dns\"})",
+          "refId": "A",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "暂无数据",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "id": 88,
+      "type": "text",
+      "title": "采集范围",
+      "options": {
+        "mode": "markdown",
+        "content": "通过每台解析器向 **example.org** 查询 **A 记录**。解析耗时包含完整请求，ICMP 可达性请查看网络质量。"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 3
+      }
+    },
+    {
+      "type": "row",
+      "title": "可用性",
+      "collapsed": false,
+      "panels": [],
+      "id": 507,
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 1040,
+      "title": "探测状态 · 1 成功",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "probe_success{job=\"network\",instance=~\"$target\",module=~\"dns\"}",
+          "refId": "A",
+          "legendFormat": "{{instance}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "暂无数据"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 1041,
+      "title": "采集状态 · 1 正常",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "up{job=\"network\",instance=~\"$target\",module=~\"dns\"}",
+          "refId": "A",
+          "legendFormat": "{{instance}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "暂无数据"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "row",
+      "title": "趋势与故障复盘",
+      "collapsed": false,
+      "panels": [],
+      "id": 516,
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 1045,
+      "title": "探测耗时",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "probe_duration_seconds{job=\"network\",instance=~\"$target\",module=~\"dns\"}",
+          "refId": "A",
+          "legendFormat": "{{instance}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "暂无数据"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 1046,
+      "title": "失败样本数 · 5 分钟",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "count_over_time(probe_success{job=\"network\",instance=~\"$target\",module=~\"dns\"}[5m]) - sum_over_time(probe_success{job=\"network\",instance=~\"$target\",module=~\"dns\"}[5m])",
+          "refId": "A",
+          "legendFormat": "{{instance}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "暂无数据"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 17,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 1049,
+      "title": "解析阶段",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "probe_dns_duration_seconds{job=\"network\",instance=~\"$target\",module=~\"dns\"}",
+          "refId": "A",
+          "legendFormat": "{{instance}} · {{phase}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "暂无数据"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 1050,
+      "title": "应答记录数",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "probe_dns_answer_rrs{job=\"network\",instance=~\"$target\",module=~\"dns\"}",
+          "refId": "A",
+          "legendFormat": "{{instance}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "暂无数据"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      }
+    }
+  ],
+  "links": [
+    {
+      "type": "link",
+      "title": "基础设施总览",
+      "url": "/d/infra-overview",
+      "keepTime": true,
+      "includeVars": false,
+      "icon": "dashboard"
+    },
+    {
+      "type": "link",
+      "title": "网络总览",
+      "url": "/d/network-overview",
+      "keepTime": true,
+      "includeVars": false,
+      "icon": "dashboard"
+    },
+    {
+      "type": "link",
+      "title": "服务总览",
+      "url": "/d/service-overview",
+      "keepTime": true,
+      "includeVars": false,
+      "icon": "dashboard"
+    },
+    {
+      "type": "link",
+      "title": "设备总览",
+      "url": "/d/device-overview",
+      "keepTime": true,
+      "includeVars": false,
+      "icon": "dashboard"
+    },
+    {
+      "type": "link",
+      "title": "网络质量",
+      "url": "/d/home-monitor",
+      "keepTime": true,
+      "includeVars": false,
+      "icon": "dashboard"
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "target",
+        "label": "探测目标",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "home-prom"
+        },
+        "query": "label_values(up{job=\"network\",module=~\"dns\"}, instance)",
+        "refresh": 1,
+        "multi": false,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  }
+}

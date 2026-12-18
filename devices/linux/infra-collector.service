@@ -1,0 +1,14 @@
+[Unit]
+Description=LAN hardware metrics
+Wants=infra-node.service
+After=infra-node.service
+
+[Service]
+EnvironmentFile=%h/.config/infra-monitor.env
+ExecStart=/usr/bin/python3 %h/infra-monitor/devices/linux/collector.py
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

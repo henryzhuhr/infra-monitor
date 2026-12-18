@@ -1,0 +1,4 @@
+- targets: ["192.0.2.1"]
+  labels: {module: ping, scope: gateway}
+- targets: ["host.example.org:22"]
+  labels: {module: ssh, scope: server}

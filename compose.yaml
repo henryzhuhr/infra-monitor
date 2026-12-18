@@ -1,0 +1,47 @@
+services:
+  grafana:
+    image: grafana/grafana:12.4.2
+    restart: unless-stopped
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/home/overview.json
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_FEATURE_TOGGLES_ENABLE: dashboardNewLayouts
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards/overview.json:/etc/grafana/dashboards/home/overview.json:ro
+      - ./grafana/dashboards/network:/etc/grafana/dashboards/network:ro
+      - ./grafana/dashboards/services:/etc/grafana/dashboards/services:ro
+      - ./grafana/dashboards/devices/overview.json:/etc/grafana/dashboards/devices/overview.json:ro
+      - ./devices/jetson/dashboard.json:/etc/grafana/dashboards/devices/jetson.json:ro
+      - ./devices/linux/dashboard.json:/etc/grafana/dashboards/devices/linux.json:ro
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --storage.tsdb.retention.size=5GB
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - metrics:/prometheus
+  blackbox:
+    image: prom/blackbox-exporter:v0.27.0
+    restart: unless-stopped
+    cap_add: [NET_RAW]
+    command: ["--config.file=/etc/blackbox.yml"]
+    volumes:
+      - ./blackbox/blackbox.yml:/etc/blackbox.yml:ro
+  node:
+    image: prom/node-exporter:v1.9.1
+    restart: unless-stopped
+    pid: host
+    command: ["--path.rootfs=/host", "--path.procfs=/host/proc", "--path.sysfs=/host/sys", "--collector.textfile.directory=/host/run/infra-monitor"]
+    volumes:
+      - /:/host:ro,rslave
+volumes:
+  metrics:
+  grafana-data:
