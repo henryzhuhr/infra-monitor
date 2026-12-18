@@ -1,0 +1,21 @@
+services:
+  exporter:
+    image: prom/node-exporter:v1.9.1
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command:
+      - --collector.disable-defaults
+      - --collector.textfile
+      - --collector.textfile.directory=/metrics
+      - --web.disable-exporter-metrics
+    ports: ["127.0.0.1:19100:9100"]
+    volumes:
+      - ${MAC_METRICS_DIR:?Set MAC_METRICS_DIR}:/metrics:ro
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/tmp/data"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    tmpfs: ["/tmp:mode=1777"]
+    ports: ["127.0.0.1:19090:9090"]

@@ -25,7 +25,8 @@ def check():
     if get('api/health')['database'] != 'ok':
         return 'Grafana database is not ready'
     expected = set()
-    for folder in [root / 'grafana/dashboards', root / 'devices/linux', root / 'devices/jetson']:
+    for folder in [root / 'grafana/dashboards', root / 'devices/linux', root / 'devices/jetson',
+                   root / 'devices/macos']:
         for f in folder.rglob('*.json'):
             d = json.loads(f.read_text())
             expected.add(d.get('uid') or d['metadata']['name'])

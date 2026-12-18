@@ -50,6 +50,7 @@ uv run --locked --no-dev ./scripts/deploy.sh
 
 | 配置 | 说明 |
 | --- | --- |
+| [macOS](devices/macos/README.md) | Mac 本机采集，容器只读导出，默认仅本机访问 |
 | [Linux 主机](devices/linux/README.md) | 通用电脑和服务器，按主机切换 |
 | [Raspberry Pi 4B](devices/raspberry-pi-4b/README.md) | 可选的温度、电压、时钟和供电监测 |
 | [Jetson Orin Nano](devices/jetson/README.md) | 轻量采集风扇、芯片温度、功耗和资源压力 |

@@ -15,6 +15,7 @@ services:
       - ./grafana/dashboards/network:/etc/grafana/dashboards/network:ro
       - ./grafana/dashboards/services:/etc/grafana/dashboards/services:ro
       - ./grafana/dashboards/devices/overview.json:/etc/grafana/dashboards/devices/overview.json:ro
+      - ./devices/macos/dashboard.json:/etc/grafana/dashboards/devices/macos.json:ro
       - ./devices/jetson/dashboard.json:/etc/grafana/dashboards/devices/jetson.json:ro
       - ./devices/linux/dashboard.json:/etc/grafana/dashboards/devices/linux.json:ro
   prometheus:
