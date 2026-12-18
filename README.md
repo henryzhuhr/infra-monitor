@@ -1,7 +1,8 @@
 # infra-monitor
 
-[![Version v0.1.0](https://img.shields.io/badge/version-v0.1.0-blue)](CHANGELOG.md)
-[![License MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![CI](https://github.com/henryzhuhr/infra-monitor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/henryzhuhr/infra-monitor/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/henryzhuhr/infra-monitor)](https://github.com/henryzhuhr/infra-monitor/releases/latest)
+[![License](https://img.shields.io/github/license/henryzhuhr/infra-monitor)](LICENSE)
 [![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](#快速开始)
 [![Grafana 12.4.2](https://img.shields.io/badge/Grafana-12.4.2-F46800?logo=grafana&logoColor=white)](https://github.com/grafana/grafana)
 [![Prometheus v3.5.0](https://img.shields.io/badge/Prometheus-v3.5.0-E6522C?logo=prometheus&logoColor=white)](https://github.com/prometheus/prometheus)
