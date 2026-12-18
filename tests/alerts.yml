@@ -4,43 +4,52 @@ tests:
   - interval: 15s
     input_series:
       - series: 'up{job="node",instance="test"}'
-        values: '0x12 1'
+        values: '0x719 1 0x720 1'
       - series: 'up{job="network",instance="test",module="ping"}'
-        values: '1x8 0x21'
+        values: '1x720 0x721'
       - series: 'probe_success{job="network",instance="test",module="ping"}'
-        values: '0x30'
+        values: '0x1442'
       - series: 'wan:outage:active'
-        values: '1x8 0'
+        values: '1x720 0'
     alert_rule_test:
-      - eval_time: 2m
+      - eval_time: 6h
         alertname: NodeExporterDown
         exp_alerts: []
-      - eval_time: 3m
+      - eval_time: 6h15s
         alertname: NodeExporterDown
         exp_alerts:
           - exp_labels: {job: node, instance: test, severity: critical}
             exp_annotations: {summary: "Cannot scrape node metrics from test"}
-      - eval_time: 3m15s
+      - eval_time: 6h30s
         alertname: NodeExporterDown
         exp_alerts: []
-      - eval_time: 2m
+      - eval_time: 3h
         alertname: NetworkProbeFailed
         exp_alerts:
           - exp_labels: {job: network, instance: test, module: ping, severity: warning}
             exp_annotations: {summary: "ping probe failed for test"}
-      - eval_time: 3m
+      - eval_time: 3h15s
         alertname: NetworkProbeFailed
         exp_alerts: []
-      - eval_time: 7m15s
+      - eval_time: 6h15s
         alertname: NetworkScrapeFailed
         exp_alerts:
           - exp_labels: {job: network, instance: test, module: ping, severity: warning}
             exp_annotations: {summary: "Cannot collect ping probe for test"}
-      - eval_time: 2m
+      - eval_time: 3h
         alertname: WanOutage
         exp_alerts:
           - exp_labels: {severity: critical}
             exp_annotations: {summary: "Multiple independent probes indicate a WAN outage"}
-      - eval_time: 3m
+      - eval_time: 3h15s
+        alertname: WanOutage
+        exp_alerts: []
+      - eval_time: 2h59m45s
+        alertname: NetworkProbeFailed
+        exp_alerts: []
+      - eval_time: 6h
+        alertname: NetworkScrapeFailed
+        exp_alerts: []
+      - eval_time: 2h59m45s
         alertname: WanOutage
         exp_alerts: []

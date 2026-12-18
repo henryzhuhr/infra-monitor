@@ -103,6 +103,8 @@ Prometheus 将告警发送到内部 Alertmanager。默认接收器不发送外�
 docker compose exec alertmanager amtool --alertmanager.url=http://localhost:9093 alert query
 ```
 
-[告警规则](prometheus/rules/alerts.yml)覆盖主机指标采集失败（3 分钟）、网络探测采集失败（5 分钟）、目标探测失败（2 分钟）和多项探测确认的外网中断（2 分钟）。采集失败无法单独证明设备离线。外网中断沿用既有 WAN 诊断，证据不足时不会触发。
+[告警规则](prometheus/rules/alerts.yml)覆盖主机指标采集失败、网络探测采集失败、目标探测失败和外网中断。四类异常均需持续 3 小时才触发告警，中途恢复后重新计时。短时异常仍可在 Grafana 复盘。接入通知渠道后，按告警名称和 scope 分组，新组等待 30 秒，组内变化每 5 分钟汇总一次，未变化的持续告警每 24 小时重复提醒一次。
+
+采集失败无法单独证明设备离线。外网中断沿用既有 WAN 诊断，证据不足时不会触发。
 
 如需外部通知，将 [默认配置](alertmanager/alertmanager.yml) 复制到忽略目录 `local/alertmanager.yml`，在该文件中配置接收器及路由，在本地 `.env` 中设置 `ALERTMANAGER_CONFIG=./local/alertmanager.yml`。确保容器用户可读，运行 `./scripts/check.sh --promtool` 校验后再重新创建 Alertmanager 容器。整站断网时外部通知可能无法送达。
