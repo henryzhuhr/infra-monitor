@@ -1,6 +1,6 @@
 {
   "uid": "macos-host",
-  "title": "macOS · 设备与电池",
+  "title": "MacBook · 设备与电池",
   "schemaVersion": 41,
   "refresh": "1m",
   "time": {
@@ -10,7 +10,7 @@
   "panels": [
     {
       "id": 1,
-      "title": "CPU 使用率",
+      "title": "$device · CPU 使用率",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -31,14 +31,17 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "macos_cpu_percent{job=\"macos\"} and on(instance) (time() - macos_snapshot_timestamp_seconds{job=\"macos\"} < 300)",
-          "legendFormat": "{{instance}}"
+          "expr": "macos_cpu_percent{job=~\"macos|macos_otel\",device=~\"$device\"} and on(device, model) (time() - macos_snapshot_timestamp_seconds{job=~\"macos|macos_otel\",device=~\"$device\"} < 300)",
+          "legendFormat": "{{model}} · {{device}}"
         }
-      ]
+      ],
+      "repeat": "device",
+      "repeatDirection": "h",
+      "maxPerRow": 2
     },
     {
       "id": 2,
-      "title": "内存使用率",
+      "title": "$device · 内存使用率",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -59,14 +62,17 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "macos_memory_used_percent{job=\"macos\"} and on(instance) (time() - macos_snapshot_timestamp_seconds{job=\"macos\"} < 300)",
-          "legendFormat": "{{instance}}"
+          "expr": "macos_memory_used_percent{job=~\"macos|macos_otel\",device=~\"$device\"} and on(device, model) (time() - macos_snapshot_timestamp_seconds{job=~\"macos|macos_otel\",device=~\"$device\"} < 300)",
+          "legendFormat": "{{model}} · {{device}}"
         }
-      ]
+      ],
+      "repeat": "device",
+      "repeatDirection": "h",
+      "maxPerRow": 2
     },
     {
       "id": 3,
-      "title": "数据卷可用空间",
+      "title": "$device · 数据卷可用空间",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -87,14 +93,17 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "macos_disk_free_bytes{job=\"macos\"} and on(instance) (time() - macos_snapshot_timestamp_seconds{job=\"macos\"} < 300)",
-          "legendFormat": "{{instance}}"
+          "expr": "macos_disk_free_bytes{job=~\"macos|macos_otel\",device=~\"$device\"} and on(device, model) (time() - macos_snapshot_timestamp_seconds{job=~\"macos|macos_otel\",device=~\"$device\"} < 300)",
+          "legendFormat": "{{model}} · {{device}}"
         }
-      ]
+      ],
+      "repeat": "device",
+      "repeatDirection": "h",
+      "maxPerRow": 2
     },
     {
       "id": 4,
-      "title": "电池电量",
+      "title": "$device · 电池电量",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -115,14 +124,17 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "macos_battery_percent{job=\"macos\"} and on(instance) (time() - macos_snapshot_timestamp_seconds{job=\"macos\"} < 300)",
-          "legendFormat": "{{instance}}"
+          "expr": "macos_battery_percent{job=~\"macos|macos_otel\",device=~\"$device\"} and on(device, model) (time() - macos_snapshot_timestamp_seconds{job=~\"macos|macos_otel\",device=~\"$device\"} < 300)",
+          "legendFormat": "{{model}} · {{device}}"
         }
-      ]
+      ],
+      "repeat": "device",
+      "repeatDirection": "h",
+      "maxPerRow": 2
     },
     {
       "id": 5,
-      "title": "电池健康度",
+      "title": "$device · 电池健康度",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -143,14 +155,17 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "macos_battery_health_percent{job=\"macos\"} and on(instance) (time() - macos_snapshot_timestamp_seconds{job=\"macos\"} < 300)",
-          "legendFormat": "{{instance}}"
+          "expr": "macos_battery_health_percent{job=~\"macos|macos_otel\",device=~\"$device\"} and on(device, model) (time() - macos_snapshot_timestamp_seconds{job=~\"macos|macos_otel\",device=~\"$device\"} < 300)",
+          "legendFormat": "{{model}} · {{device}}"
         }
-      ]
+      ],
+      "repeat": "device",
+      "repeatDirection": "h",
+      "maxPerRow": 2
     },
     {
       "id": 6,
-      "title": "充电循环次数",
+      "title": "$device · 充电循环次数",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -171,14 +186,17 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "macos_battery_cycles{job=\"macos\"} and on(instance) (time() - macos_snapshot_timestamp_seconds{job=\"macos\"} < 300)",
-          "legendFormat": "{{instance}}"
+          "expr": "macos_battery_cycles{job=~\"macos|macos_otel\",device=~\"$device\"} and on(device, model) (time() - macos_snapshot_timestamp_seconds{job=~\"macos|macos_otel\",device=~\"$device\"} < 300)",
+          "legendFormat": "{{model}} · {{device}}"
         }
-      ]
+      ],
+      "repeat": "device",
+      "repeatDirection": "h",
+      "maxPerRow": 2
     },
     {
       "id": 7,
-      "title": "下载速率",
+      "title": "$device · 下载速率",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -199,14 +217,17 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "rate(macos_network_received_bytes_total{job=\"macos\"}[5m]) and on(instance) (time() - macos_snapshot_timestamp_seconds{job=\"macos\"} < 300)",
-          "legendFormat": "{{instance}}"
+          "expr": "rate(macos_network_received_bytes_total{job=~\"macos|macos_otel\",device=~\"$device\"}[5m]) and on(device, model) (time() - macos_snapshot_timestamp_seconds{job=~\"macos|macos_otel\",device=~\"$device\"} < 300)",
+          "legendFormat": "{{model}} · {{device}}"
         }
-      ]
+      ],
+      "repeat": "device",
+      "repeatDirection": "h",
+      "maxPerRow": 2
     },
     {
       "id": 8,
-      "title": "上传速率",
+      "title": "$device · 上传速率",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -227,10 +248,62 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "rate(macos_network_sent_bytes_total{job=\"macos\"}[5m]) and on(instance) (time() - macos_snapshot_timestamp_seconds{job=\"macos\"} < 300)",
-          "legendFormat": "{{instance}}"
+          "expr": "rate(macos_network_sent_bytes_total{job=~\"macos|macos_otel\",device=~\"$device\"}[5m]) and on(device, model) (time() - macos_snapshot_timestamp_seconds{job=~\"macos|macos_otel\",device=~\"$device\"} < 300)",
+          "legendFormat": "{{model}} · {{device}}"
         }
-      ]
+      ],
+      "repeat": "device",
+      "repeatDirection": "h",
+      "maxPerRow": 2
+    },
+    {
+      "id": 10,
+      "title": "$device · Stats 原始指标",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 24,
+        "h": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{__name__=~\"stats_.*\",job=\"macos_otel\",device=~\"$device\"}",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "repeat": "device",
+      "repeatDirection": "h",
+      "maxPerRow": 2
     }
-  ]
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "device",
+        "label": "设备",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "home-prom"
+        },
+        "query": "query_result(time() - macos_snapshot_timestamp_seconds{job=~\"macos|macos_otel\"} < 86400)",
+        "regex": "/device=\"([^\"]+)\"/",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  }
 }

@@ -1,0 +1,28 @@
+groups:
+  - name: device_disk
+    interval: 1m
+    rules:
+      - record: device:disk_used:percent
+        expr: |
+          max by (instance, device) (
+            (100 * (1 - node_filesystem_avail_bytes{job="node",mountpoint="/"}
+              / (node_filesystem_size_bytes{job="node",mountpoint="/"} > 0)))
+            and on(instance) (up{job="node"} == 1)
+          )
+          or
+          max by (instance, device) (
+            (100 * (1 - stats_Disk_CapacityReader_array_0_free{job="macos_otel"}
+              / ignoring(stats_field) (stats_Disk_CapacityReader_array_0_size{job="macos_otel"} > 0)))
+            and on(device) (time() - macos_snapshot_timestamp_seconds{job="macos_otel"} < 300)
+          )
+      - alert: DeviceDiskCritical
+        expr: |
+          (device:disk_used:percent >= 95)
+          or ((device:disk_used:percent >= 92)
+            and on(instance, device) ALERTS{alertname="DeviceDiskCritical",alertstate="firing"})
+        for: 3h
+        labels:
+          severity: critical
+        annotations:
+          summary: '磁盘空间不足 · {{ $labels.device }} · {{ $labels.instance }}'
+          description: '磁盘使用率 {{ printf "%.1f" $value }}%，低于 92% 后解除。'

@@ -129,215 +129,11 @@
           }
         }
       },
-      "panel-1077": {
-        "kind": "Panel",
-        "spec": {
-          "id": 1077,
-          "title": "CPU 使用率",
-          "description": "",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "home-prom"
-                      },
-                      "spec": {
-                        "expr": "100 - 100 * avg by(instance)(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\",mode=\"idle\"}[5m]))",
-                        "instant": true,
-                        "legendFormat": "{{instance}}",
-                        "range": false
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "values": false
-                },
-                "textMode": "value"
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "percent",
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "blue"
-                  },
-                  "noValue": "暂无数据"
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-1078": {
-        "kind": "Panel",
-        "spec": {
-          "id": 1078,
-          "title": "内存占用",
-          "description": "",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "home-prom"
-                      },
-                      "spec": {
-                        "expr": "100*(1-node_memory_MemAvailable_bytes{job=\"node\",instance=\"$host\"}/node_memory_MemTotal_bytes{job=\"node\",instance=\"$host\"})",
-                        "instant": true,
-                        "legendFormat": "{{instance}}",
-                        "range": false
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "values": false
-                },
-                "textMode": "value"
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "percent",
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "blue"
-                  },
-                  "noValue": "暂无数据"
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-1079": {
-        "kind": "Panel",
-        "spec": {
-          "id": 1079,
-          "title": "根分区占用",
-          "description": "",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "home-prom"
-                      },
-                      "spec": {
-                        "expr": "100*(1-node_filesystem_avail_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"}/node_filesystem_size_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"})",
-                        "instant": true,
-                        "legendFormat": "{{instance}}",
-                        "range": false
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "values": false
-                },
-                "textMode": "value"
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "percent",
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "blue"
-                  },
-                  "noValue": "暂无数据"
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
       "panel-1080": {
         "kind": "Panel",
         "spec": {
           "id": 1080,
-          "title": "设备最高温度",
+          "title": "最高温度",
           "description": "所选主机当前各温度传感器中的最高读数。各部件的温度曲线见下方硬件分组。",
           "links": [],
           "data": {
@@ -391,10 +187,26 @@
                   "unit": "celsius",
                   "decimals": 1,
                   "color": {
-                    "mode": "fixed",
-                    "fixedColor": "blue"
+                    "mode": "thresholds"
                   },
-                  "noValue": "暂无温度数据"
+                  "noValue": "暂无数据",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#5794F2",
+                        "value": null
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 80
+                      },
+                      {
+                        "color": "red",
+                        "value": 90
+                      }
+                    ]
+                  }
                 },
                 "overrides": []
               }
@@ -1328,7 +1140,29 @@
               "fieldConfig": {
                 "defaults": {
                   "unit": "percent",
-                  "decimals": 1
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#B877D9",
+                        "value": null
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 90
+                      },
+                      {
+                        "color": "red",
+                        "value": 98
+                      }
+                    ]
+                  },
+                  "custom": {
+                    "thresholdsStyle": {
+                      "mode": "dashed"
+                    }
+                  }
                 },
                 "overrides": []
               }
@@ -3006,7 +2840,29 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "celsius"
+                  "unit": "celsius",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#5794F2",
+                        "value": null
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 80
+                      },
+                      {
+                        "color": "red",
+                        "value": 90
+                      }
+                    ]
+                  },
+                  "custom": {
+                    "thresholdsStyle": {
+                      "mode": "dashed"
+                    }
+                  }
                 },
                 "overrides": []
               }
@@ -3319,7 +3175,29 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "percent"
+                  "unit": "percent",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#FF9830",
+                        "value": null
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 90
+                      },
+                      {
+                        "color": "red",
+                        "value": 95
+                      }
+                    ]
+                  },
+                  "custom": {
+                    "thresholdsStyle": {
+                      "mode": "dashed"
+                    }
+                  }
                 },
                 "overrides": []
               }
@@ -3481,7 +3359,29 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "celsius"
+                  "unit": "celsius",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#5794F2",
+                        "value": null
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 80
+                      },
+                      {
+                        "color": "red",
+                        "value": 90
+                      }
+                    ]
+                  },
+                  "custom": {
+                    "thresholdsStyle": {
+                      "mode": "dashed"
+                    }
+                  }
                 },
                 "overrides": []
               }
@@ -3610,7 +3510,29 @@
               "fieldConfig": {
                 "defaults": {
                   "unit": "percent",
-                  "decimals": 1
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#5794F2",
+                        "value": null
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 85
+                      },
+                      {
+                        "color": "red",
+                        "value": 95
+                      }
+                    ]
+                  },
+                  "custom": {
+                    "thresholdsStyle": {
+                      "mode": "dashed"
+                    }
+                  }
                 },
                 "overrides": [
                   {
@@ -3642,6 +3564,968 @@
             }
           }
         }
+      },
+      "panel-4010": {
+        "kind": "Panel",
+        "spec": {
+          "id": 4010,
+          "title": "运行时间",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "node_time_seconds{job=\"node\",instance=\"$host\"} - node_boot_time_seconds{job=\"node\",instance=\"$host\"}",
+                        "instant": true,
+                        "legendFormat": "运行时间",
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "values": false
+                },
+                "textMode": "value"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "s",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#73BF69"
+                  },
+                  "noValue": "暂无数据"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-5010": {
+        "kind": "Panel",
+        "spec": {
+          "id": 5010,
+          "title": "",
+          "transparent": true,
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_replace((round(max((100 * (1 - sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\",mode=\"idle\"}[5m])) / sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\"}[5m]))))) * 1,0.1)),\"slot\",\"m0\",\"\",\"\") or label_replace(((max((100 * (1 - sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\",mode=\"idle\"}[5m])) / sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\"}[5m]))))) * 1) >= bool 85),\"slot\",\"wm0\",\"\",\"\") or label_replace(((max((100 * (1 - sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\",mode=\"idle\"}[5m])) / sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\"}[5m]))))) * 1) >= bool 95),\"slot\",\"cm0\",\"\",\"\") or label_replace((round(max((max(node_drm_gpu_busy_percent{job=\"node\",instance=\"$host\"}))) * 1,0.1)),\"slot\",\"m1\",\"\",\"\") or label_replace(((max((max(node_drm_gpu_busy_percent{job=\"node\",instance=\"$host\"}))) * 1) >= bool 90),\"slot\",\"wm1\",\"\",\"\") or label_replace(((max((max(node_drm_gpu_busy_percent{job=\"node\",instance=\"$host\"}))) * 1) >= bool 98),\"slot\",\"cm1\",\"\",\"\") or label_replace((round(max((100*(1-node_memory_MemAvailable_bytes{job=\"node\",instance=\"$host\"}/node_memory_MemTotal_bytes{job=\"node\",instance=\"$host\"}))) * 1,0.1)),\"slot\",\"m2\",\"\",\"\") or label_replace(((max((100*(1-node_memory_MemAvailable_bytes{job=\"node\",instance=\"$host\"}/node_memory_MemTotal_bytes{job=\"node\",instance=\"$host\"}))) * 1) >= bool 85),\"slot\",\"wm2\",\"\",\"\") or label_replace(((max((100*(1-node_memory_MemAvailable_bytes{job=\"node\",instance=\"$host\"}/node_memory_MemTotal_bytes{job=\"node\",instance=\"$host\"}))) * 1) >= bool 95),\"slot\",\"cm2\",\"\",\"\") or label_replace((round(max((100*(1-node_filesystem_avail_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"}/node_filesystem_size_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"}))) * 1,0.1)),\"slot\",\"m3\",\"\",\"\") or label_replace(((max((100*(1-node_filesystem_avail_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"}/node_filesystem_size_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"}))) * 1) >= bool 90),\"slot\",\"wm3\",\"\",\"\") or label_replace(((max((100*(1-node_filesystem_avail_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"}/node_filesystem_size_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"}))) * 1) >= bool 95),\"slot\",\"cm3\",\"\",\"\") or label_replace((round(max((sum(rate(node_network_receive_bytes_total{job=\"node\",instance=\"$host\",exported_device!~\"lo|veth.*|br-.*|docker.*\"}[5m])))) * 0.0009765625,0.1)),\"slot\",\"m4\",\"\",\"\") or label_replace((round(max((sum(rate(node_network_transmit_bytes_total{job=\"node\",instance=\"$host\",exported_device!~\"lo|veth.*|br-.*|docker.*\"}[5m])))) * 0.0009765625,0.1)),\"slot\",\"m5\",\"\",\"\") or label_replace((round(max((max((node_hwmon_temp_celsius{job=\"node\",instance=\"$host\"} * on(instance,chip,sensor) group_left(label) node_hwmon_sensor_label{job=\"node\",instance=\"$host\"} or on(instance,chip,sensor) node_hwmon_temp_celsius{job=\"node\",instance=\"$host\"}) * on(instance,chip) group_left(chip_name) node_hwmon_chip_names{job=\"node\",instance=\"$host\",chip_name=~\"k10temp|coretemp|zenpower|cpu_thermal|cpu_temp\"}))) * 1,0.1)),\"slot\",\"m6\",\"\",\"\") or label_replace(((max((max((node_hwmon_temp_celsius{job=\"node\",instance=\"$host\"} * on(instance,chip,sensor) group_left(label) node_hwmon_sensor_label{job=\"node\",instance=\"$host\"} or on(instance,chip,sensor) node_hwmon_temp_celsius{job=\"node\",instance=\"$host\"}) * on(instance,chip) group_left(chip_name) node_hwmon_chip_names{job=\"node\",instance=\"$host\",chip_name=~\"k10temp|coretemp|zenpower|cpu_thermal|cpu_temp\"}))) * 1) >= bool 80),\"slot\",\"wm6\",\"\",\"\") or label_replace(((max((max((node_hwmon_temp_celsius{job=\"node\",instance=\"$host\"} * on(instance,chip,sensor) group_left(label) node_hwmon_sensor_label{job=\"node\",instance=\"$host\"} or on(instance,chip,sensor) node_hwmon_temp_celsius{job=\"node\",instance=\"$host\"}) * on(instance,chip) group_left(chip_name) node_hwmon_chip_names{job=\"node\",instance=\"$host\",chip_name=~\"k10temp|coretemp|zenpower|cpu_thermal|cpu_temp\"}))) * 1) >= bool 90),\"slot\",\"cm6\",\"\",\"\") or label_replace((round(max((max by(instance) (node_hwmon_temp_celsius{job=\"node\",instance=\"$host\"} or node_thermal_zone_temp{job=\"node\",instance=\"$host\"} or pi_pmic_temperature_celsius{job=\"node\",instance=\"$host\"}))) * 1,0.1)),\"slot\",\"m7\",\"\",\"\") or label_replace(((max((max by(instance) (node_hwmon_temp_celsius{job=\"node\",instance=\"$host\"} or node_thermal_zone_temp{job=\"node\",instance=\"$host\"} or pi_pmic_temperature_celsius{job=\"node\",instance=\"$host\"}))) * 1) >= bool 80),\"slot\",\"wm7\",\"\",\"\") or label_replace(((max((max by(instance) (node_hwmon_temp_celsius{job=\"node\",instance=\"$host\"} or node_thermal_zone_temp{job=\"node\",instance=\"$host\"} or pi_pmic_temperature_celsius{job=\"node\",instance=\"$host\"}))) * 1) >= bool 90),\"slot\",\"cm7\",\"\",\"\") or label_replace((round(max((node_memory_MemAvailable_bytes{job=\"node\",instance=\"$host\"})) * 9.313225746154785e-10,0.1)),\"slot\",\"m8\",\"\",\"\") or label_replace((round(max((node_load1{job=\"node\",instance=\"$host\"})) * 1,0.1)),\"slot\",\"m9\",\"\",\"\") or label_replace((round(max((node_time_seconds{job=\"node\",instance=\"$host\"} - node_boot_time_seconds{job=\"node\",instance=\"$host\"})) * 1.1574074074074073e-05,0.1)),\"slot\",\"m10\",\"\",\"\") or label_replace((max((up{job=\"node\",instance=\"$host\"})) or vector(0)),\"slot\",\"online\",\"\",\"\")",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "rowsToFields",
+                  "spec": {
+                    "id": "rowsToFields",
+                    "options": {
+                      "mappings": [
+                        {
+                          "fieldName": "slot",
+                          "handlerKey": "field.name"
+                        },
+                        {
+                          "fieldName": "Value",
+                          "handlerKey": "field.value"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "marcusolsson-dynamictext-panel",
+            "version": "",
+            "spec": {
+              "options": {
+                "renderMode": "everyRow",
+                "editor": {
+                  "language": "html",
+                  "format": "auto"
+                },
+                "content": "<div class=\"node-summary\" style=\"padding:clamp(8px,1vw,16px) clamp(9px,1.5vw,20px);font-size:clamp(12px,2vw,14px);line-height:1.4;background:linear-gradient(110deg,#36C5D818,transparent);border:1px solid #36C5D855;border-radius:14px\"><span style=\"display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:3px 10px;margin-bottom:9px\"><b style=\"font-size:clamp(15px,2.5vw,19px);overflow-wrap:anywhere;color:#36C5D8\">Linux</b><span style=\"white-space:nowrap\">{{#if online}}<b style=\"color:#73BF69\">● 在线</b>{{else}}暂无上报{{/if}}</span></span>{{#if online}}<span style=\"display:flex;flex-wrap:wrap;gap:clamp(4px,1vw,12px) 24px\"><span style=\"flex:1 1 238px;min-width:0;display:grid;gap:clamp(4px,1vw,12px)\"><span style=\"display:flex;align-items:center;gap:10px\"><span style=\"width:38px\">CPU</span><span style=\"flex:1;background:#344050;border-radius:5px;overflow:hidden\"><span style=\"display:block;background:{{#if cm0}}#FF5252{{else}}{{#if wm0}}#F2CC0C{{else}}#5794F2{{/if}}{{/if}};width:{{#if m0 includeZero=true}}{{m0}}{{else}}0{{/if}}%;height:7px;border-radius:5px\"></span></span><b style=\"text-align:right;width:56px;color:{{#if cm0}}#FF5252{{else}}{{#if wm0}}#F2CC0C{{else}}#5794F2{{/if}}{{/if}}\">{{#if m0 includeZero=true}}{{m0}}%{{else}}—{{/if}}</b></span><span style=\"display:flex;align-items:center;gap:10px\"><span style=\"width:38px\">磁盘</span><span style=\"flex:1;background:#344050;border-radius:5px;overflow:hidden\"><span style=\"display:block;background:{{#if cm3}}#FF5252{{else}}{{#if wm3}}#F2CC0C{{else}}#FF9830{{/if}}{{/if}};width:{{#if m3 includeZero=true}}{{m3}}{{else}}0{{/if}}%;height:7px;border-radius:5px\"></span></span><b style=\"text-align:right;width:56px;color:{{#if cm3}}#FF5252{{else}}{{#if wm3}}#F2CC0C{{else}}#FF9830{{/if}}{{/if}}\">{{#if m3 includeZero=true}}{{m3}}%{{else}}—{{/if}}</b></span></span><span style=\"flex:1 1 238px;min-width:0;display:grid;gap:clamp(4px,1vw,12px)\"><span style=\"display:flex;align-items:center;gap:10px\"><span style=\"width:38px\">内存</span><span style=\"flex:1;background:#344050;border-radius:5px;overflow:hidden\"><span style=\"display:block;background:{{#if cm2}}#FF5252{{else}}{{#if wm2}}#F2CC0C{{else}}#36C5D8{{/if}}{{/if}};width:{{#if m2 includeZero=true}}{{m2}}{{else}}0{{/if}}%;height:7px;border-radius:5px\"></span></span><b style=\"text-align:right;width:56px;color:{{#if cm2}}#FF5252{{else}}{{#if wm2}}#F2CC0C{{else}}#36C5D8{{/if}}{{/if}}\">{{#if m2 includeZero=true}}{{m2}}%{{else}}—{{/if}}</b></span><span style=\"display:flex;align-items:center;gap:10px\"><span style=\"width:38px\">GPU</span><span style=\"flex:1;background:#344050;border-radius:5px;overflow:hidden\"><span style=\"display:block;background:{{#if cm1}}#FF5252{{else}}{{#if wm1}}#F2CC0C{{else}}#C189ED{{/if}}{{/if}};width:{{#if m1 includeZero=true}}{{m1}}{{else}}0{{/if}}%;height:7px;border-radius:5px\"></span></span><b style=\"text-align:right;width:56px;color:{{#if cm1}}#FF5252{{else}}{{#if wm1}}#F2CC0C{{else}}#C189ED{{/if}}{{/if}}\">{{#if m1 includeZero=true}}{{m1}}%{{else}}—{{/if}}</b></span></span></span><span style=\"display:flex;flex-wrap:wrap;gap:5px 10px;justify-content:space-between;border-top:1px solid #80808040;margin-top:10px;padding-top:8px\"><span style=\"white-space:nowrap\">↓ 下载　<b style=\"color:#A5B4FC\">{{#if m4 includeZero=true}}{{m4}} KiB/s{{else}}—{{/if}}</b></span><span style=\"white-space:nowrap\">↑ 上传　<b style=\"color:#A5B4FC\">{{#if m5 includeZero=true}}{{m5}} KiB/s{{else}}—{{/if}}</b></span><span style=\"white-space:nowrap\">CPU 温度　<b style=\"color:{{#if cm6}}#FF5252{{else}}{{#if wm6}}#F2CC0C{{else}}#5794F2{{/if}}{{/if}}\">{{#if m6 includeZero=true}}{{m6}} °C{{else}}—{{/if}}</b></span><span style=\"white-space:nowrap\">最高温度　<b style=\"color:{{#if cm7}}#FF5252{{else}}{{#if wm7}}#F2CC0C{{else}}#36C5D8{{/if}}{{/if}}\">{{#if m7 includeZero=true}}{{m7}} °C{{else}}—{{/if}}</b></span><span style=\"white-space:nowrap\">可用内存　<b style=\"color:#36C5D8\">{{#if m8 includeZero=true}}{{m8}} GiB{{else}}—{{/if}}</b></span><span style=\"white-space:nowrap\">系统负载　<b style=\"color:#36C5D8\">{{#if m9 includeZero=true}}{{m9}}{{else}}—{{/if}}</b></span><span style=\"white-space:nowrap\">运行时间　<b style=\"color:#36C5D8\">{{#if m10 includeZero=true}}{{m10}} 天{{else}}—{{/if}}</b></span></span>{{else}}暂无实时读数，请查看下方历史趋势{{/if}}</div>",
+                "defaultContent": "暂无数据",
+                "styles": ".dt-row { padding:0; width:100%; }",
+                "afterRender": "\nconst card = context.element.querySelector('.node-summary');\nconst row = card?.closest('.dashboard-row-wrapper');\nconst panel = card?.closest('[data-testid^=\"data-testid Panel header\"]');\nif (!row || !panel || row.querySelectorAll('.node-summary').length !== 1) return;\nconst targets = [];\nfor (let el = panel; el && row.contains(el); el = el.parentElement) {\n  targets.push([el, el.style.minHeight, el.style.maxHeight]);\n}\nconst fit = () => {\n  if (!card.offsetHeight) return;\n  const height = (card.offsetHeight + 2) + 'px';\n  for (const [el] of targets) {\n    el.style.minHeight = height;\n    el.style.maxHeight = height;\n  }\n};\nconst observer = new ResizeObserver(fit);\nobserver.observe(card);\nfit();\nreturn () => {\n  observer.disconnect();\n  for (const [el, min, max] of targets) {\n    el.style.minHeight = min;\n    el.style.maxHeight = max;\n  }\n};\n"
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-5201": {
+        "kind": "Panel",
+        "spec": {
+          "id": 5201,
+          "title": "",
+          "transparent": true,
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_replace((round(max(100 * (1 - sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\",mode=\"idle\"}[5m])) / sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\"}[5m])))) * 100 / 100,0.1)),\"slot\",\"usage\",\"\",\"\") or label_replace((round((max(100 * (1 - sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\",mode=\"idle\"}[5m])) / sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\"}[5m])))) * 100 / 100) * (clamp_min(max(sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\",mode=~\"system|irq|softirq|iowait|steal\"}[5m]))),0)) / ((clamp_min(max(sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\",mode=~\"system|irq|softirq|iowait|steal\"}[5m]))),0) + clamp_min(max(sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\",mode=~\"user|nice\"}[5m]))),0)) > 0),0.01)),\"slot\",\"cut0\",\"\",\"\") or label_replace(((max(100 * (1 - sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\",mode=\"idle\"}[5m])) / sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\"}[5m])))) * 100 / 100) >= bool 85.0),\"slot\",\"warning\",\"\",\"\") or label_replace(((max(100 * (1 - sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\",mode=\"idle\"}[5m])) / sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\"}[5m])))) * 100 / 100) >= bool 95.0),\"slot\",\"critical\",\"\",\"\") or label_replace((round(max(max((node_hwmon_temp_celsius{job=\"node\",instance=\"$host\"} * on(instance,chip,sensor) group_left(label) node_hwmon_sensor_label{job=\"node\",instance=\"$host\"} or on(instance,chip,sensor) node_hwmon_temp_celsius{job=\"node\",instance=\"$host\"}) * on(instance,chip) group_left(chip_name) node_hwmon_chip_names{job=\"node\",instance=\"$host\",chip_name=~\"k10temp|coretemp|zenpower|cpu_thermal|cpu_temp\"})) * 1,0.01)),\"slot\",\"r0\",\"\",\"\") or label_replace((round(max(avg(node_cpu_scaling_frequency_hertz{job=\"node\",instance=\"$host\"})) * 1e-09,0.01)),\"slot\",\"r1\",\"\",\"\") or label_replace((round(max(node_load1{job=\"node\",instance=\"$host\"}) * 1,0.01)),\"slot\",\"r2\",\"\",\"\")",
+                        "instant": true,
+                        "range": false,
+                        "legendFormat": "",
+                        "format": "table"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "rowsToFields",
+                  "spec": {
+                    "id": "rowsToFields",
+                    "options": {
+                      "mappings": [
+                        {
+                          "fieldName": "slot",
+                          "handlerKey": "field.name"
+                        },
+                        {
+                          "fieldName": "Value",
+                          "handlerKey": "field.value"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "marcusolsson-dynamictext-panel",
+            "version": "",
+            "spec": {
+              "options": {
+                "renderMode": "everyRow",
+                "editor": {
+                  "language": "html",
+                  "format": "auto"
+                },
+                "styles": ".dt-row { padding:0; height:100%; width:100%; box-sizing:border-box; }",
+                "content": "<div style=\"display:flex;align-items:center;justify-content:space-evenly;gap:clamp(8px,4%,64px);container-type:inline-size;height:100%;width:100%;box-sizing:border-box;padding:8px 3%;background:linear-gradient(110deg,#0A84FF18,transparent);border:1px solid #0A84FF55;border-radius:14px\"><div style=\"width:min(42%,176px);aspect-ratio:1;border-radius:50%;background:conic-gradient({{#if cut0 includeZero=true}}#FF453A 0 {{cut0}}%,#0A84FF 0 {{#if usage includeZero=true}}{{usage}}{{else}}0{{/if}}%{{else}}#0A84FF 0 {{#if usage includeZero=true}}{{usage}}{{else}}0{{/if}}%{{/if}},#30343D 0);color:{{#if critical}}#FF5252{{else}}{{#if warning}}#F2CC0C{{else}}#D8DCE5{{/if}}{{/if}};display:grid;place-items:center;flex:none\" title=\"{{#if cut0 includeZero=true}}红色 系统 · 蓝色 用户{{/if}}\"><div style=\"width:76%;aspect-ratio:1;border-radius:50%;background:#181a1f;display:grid;place-items:center;font-size:clamp(12px,7cqw,32px);font-weight:700\">{{#if usage includeZero=true}}{{usage}}%{{else}}—{{/if}}</div></div><div style=\"display:grid;gap:clamp(10px,2cqw,16px);line-height:1.2\"><div style=\"display:flex;align-items:center;gap:clamp(6px,1.5cqw,12px)\"><span aria-hidden=\"true\" style=\"flex:none;width:clamp(16px,3.2cqw,22px);aspect-ratio:1;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEE4NEZGIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNOSAxNFY1YTMgMyAwIDAgMSA2IDB2OWE1IDUgMCAxIDEtNiAwWk0xMiA5djltNS0xMmgybS0yIDRoMiIvPjwvc3ZnPg==) center/contain no-repeat\"></span><div style=\"display:grid;gap:2px\"><b style=\"white-space:nowrap;font-size:clamp(14px,3.3cqw,22px);color:#0A84FF\">{{#if r0 includeZero=true}}{{r0}} °C{{else}}—{{/if}}</b><span style=\"color:#a7b1c2;font-size:clamp(12px,2.1cqw,14px)\">温度</span></div></div><div style=\"display:flex;align-items:center;gap:clamp(6px,1.5cqw,12px)\"><span aria-hidden=\"true\" style=\"flex:none;width:clamp(16px,3.2cqw,22px);aspect-ratio:1;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEE4NEZGIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMiAxMmg1bDMtOSA0IDE4IDMtOWg1Ii8+PC9zdmc+) center/contain no-repeat\"></span><div style=\"display:grid;gap:2px\"><b style=\"white-space:nowrap;font-size:clamp(14px,3.3cqw,22px);color:#0A84FF\">{{#if r1 includeZero=true}}{{r1}} GHz{{else}}—{{/if}}</b><span style=\"color:#a7b1c2;font-size:clamp(12px,2.1cqw,14px)\">频率</span></div></div><div style=\"display:flex;align-items:center;gap:clamp(6px,1.5cqw,12px)\"><span aria-hidden=\"true\" style=\"flex:none;width:clamp(16px,3.2cqw,22px);aspect-ratio:1;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEE4NEZGIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMjIgMTJhMTAgMTAgMCAxIDEtMjAgMCAxMCAxMCAwIDEgMSAyMCAwTTEyIDZ2NmwtNCAyIi8+PC9zdmc+) center/contain no-repeat\"></span><div style=\"display:grid;gap:2px\"><b style=\"white-space:nowrap;font-size:clamp(14px,3.3cqw,22px);color:#0A84FF\">{{#if r2 includeZero=true}}{{r2}}{{else}}—{{/if}}</b><span style=\"color:#a7b1c2;font-size:clamp(12px,2.1cqw,14px)\">1 分钟负载</span></div></div></div></div>",
+                "defaultContent": "暂无实时数据"
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-5202": {
+        "kind": "Panel",
+        "spec": {
+          "id": 5202,
+          "title": "",
+          "transparent": true,
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_replace((round(max(max(node_drm_gpu_busy_percent{job=\"node\",instance=\"$host\"})) * 100 / 100,0.1)),\"slot\",\"usage\",\"\",\"\") or label_replace(((max(max(node_drm_gpu_busy_percent{job=\"node\",instance=\"$host\"})) * 100 / 100) >= bool 90.0),\"slot\",\"warning\",\"\",\"\") or label_replace(((max(max(node_drm_gpu_busy_percent{job=\"node\",instance=\"$host\"})) * 100 / 100) >= bool 98.0),\"slot\",\"critical\",\"\",\"\") or label_replace((round(max((node_hwmon_temp_celsius{job=\"node\",instance=\"$host\"} * on(instance,chip,sensor) group_left(label) node_hwmon_sensor_label{job=\"node\",instance=\"$host\"} or on(instance,chip,sensor) node_hwmon_temp_celsius{job=\"node\",instance=\"$host\"}) * on(instance,chip) group_left(chip_name) node_hwmon_chip_names{job=\"node\",instance=\"$host\",chip_name=~\"amdgpu|nouveau|i915|xe|nvidia\"}) * 1,0.01)),\"slot\",\"r0\",\"\",\"\") or label_replace((round(max(node_hwmon_freq_freq_mhz{job=\"node\",instance=\"$host\"} * 1e6) * 1e-06,0.01)),\"slot\",\"r1\",\"\",\"\") or label_replace((round(max(node_drm_memory_vram_used_bytes{job=\"node\",instance=\"$host\"}) * 9.5367431640625e-07,0.01)),\"slot\",\"r2\",\"\",\"\")",
+                        "instant": true,
+                        "range": false,
+                        "legendFormat": "",
+                        "format": "table"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "rowsToFields",
+                  "spec": {
+                    "id": "rowsToFields",
+                    "options": {
+                      "mappings": [
+                        {
+                          "fieldName": "slot",
+                          "handlerKey": "field.name"
+                        },
+                        {
+                          "fieldName": "Value",
+                          "handlerKey": "field.value"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "marcusolsson-dynamictext-panel",
+            "version": "",
+            "spec": {
+              "options": {
+                "renderMode": "everyRow",
+                "editor": {
+                  "language": "html",
+                  "format": "auto"
+                },
+                "styles": ".dt-row { padding:0; height:100%; width:100%; box-sizing:border-box; }",
+                "content": "<div style=\"display:flex;align-items:center;justify-content:space-evenly;gap:clamp(8px,4%,64px);container-type:inline-size;height:100%;width:100%;box-sizing:border-box;padding:8px 3%;background:linear-gradient(110deg,#BF5AF218,transparent);border:1px solid #BF5AF255;border-radius:14px\"><div style=\"width:min(42%,176px);aspect-ratio:1;border-radius:50%;background:conic-gradient(#BF5AF2 0 {{#if usage includeZero=true}}{{usage}}{{else}}0{{/if}}%,#30343D 0);color:{{#if critical}}#FF5252{{else}}{{#if warning}}#F2CC0C{{else}}#D8DCE5{{/if}}{{/if}};display:grid;place-items:center;flex:none\" title=\"\"><div style=\"width:76%;aspect-ratio:1;border-radius:50%;background:#181a1f;display:grid;place-items:center;font-size:clamp(12px,7cqw,32px);font-weight:700\">{{#if usage includeZero=true}}{{usage}}%{{else}}—{{/if}}</div></div><div style=\"display:grid;gap:clamp(10px,2cqw,16px);line-height:1.2\"><div style=\"display:flex;align-items:center;gap:clamp(6px,1.5cqw,12px)\"><span aria-hidden=\"true\" style=\"flex:none;width:clamp(16px,3.2cqw,22px);aspect-ratio:1;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQkY1QUYyIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNOSAxNFY1YTMgMyAwIDAgMSA2IDB2OWE1IDUgMCAxIDEtNiAwWk0xMiA5djltNS0xMmgybS0yIDRoMiIvPjwvc3ZnPg==) center/contain no-repeat\"></span><div style=\"display:grid;gap:2px\"><b style=\"white-space:nowrap;font-size:clamp(14px,3.3cqw,22px);color:#BF5AF2\">{{#if r0 includeZero=true}}{{r0}} °C{{else}}—{{/if}}</b><span style=\"color:#a7b1c2;font-size:clamp(12px,2.1cqw,14px)\">温度</span></div></div><div style=\"display:flex;align-items:center;gap:clamp(6px,1.5cqw,12px)\"><span aria-hidden=\"true\" style=\"flex:none;width:clamp(16px,3.2cqw,22px);aspect-ratio:1;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQkY1QUYyIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMiAxMmg1bDMtOSA0IDE4IDMtOWg1Ii8+PC9zdmc+) center/contain no-repeat\"></span><div style=\"display:grid;gap:2px\"><b style=\"white-space:nowrap;font-size:clamp(14px,3.3cqw,22px);color:#BF5AF2\">{{#if r1 includeZero=true}}{{r1}} MHz{{else}}—{{/if}}</b><span style=\"color:#a7b1c2;font-size:clamp(12px,2.1cqw,14px)\">频率</span></div></div><div style=\"display:flex;align-items:center;gap:clamp(6px,1.5cqw,12px)\"><span aria-hidden=\"true\" style=\"flex:none;width:clamp(16px,3.2cqw,22px);aspect-ratio:1;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQkY1QUYyIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNSA1aDE0djE0SDVaTTkgOWg2djZIOVpNOSAydjNtNi0zdjNNOSAxOXYzbTYtM3YzTTIgOWgzbS0zIDZoM20xNC02aDNtLTMgNmgzIi8+PC9zdmc+) center/contain no-repeat\"></span><div style=\"display:grid;gap:2px\"><b style=\"white-space:nowrap;font-size:clamp(14px,3.3cqw,22px);color:#BF5AF2\">{{#if r2 includeZero=true}}{{r2}} MiB{{else}}—{{/if}}</b><span style=\"color:#a7b1c2;font-size:clamp(12px,2.1cqw,14px)\">显存占用</span></div></div></div></div>",
+                "defaultContent": "暂无实时数据"
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-5203": {
+        "kind": "Panel",
+        "spec": {
+          "id": 5203,
+          "title": "",
+          "transparent": true,
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_replace((round(max(100*(1-node_memory_MemAvailable_bytes{job=\"node\",instance=\"$host\"}/node_memory_MemTotal_bytes{job=\"node\",instance=\"$host\"})) * 100 / 100,0.1)),\"slot\",\"usage\",\"\",\"\") or label_replace(((max(100*(1-node_memory_MemAvailable_bytes{job=\"node\",instance=\"$host\"}/node_memory_MemTotal_bytes{job=\"node\",instance=\"$host\"})) * 100 / 100) >= bool 85.0),\"slot\",\"warning\",\"\",\"\") or label_replace(((max(100*(1-node_memory_MemAvailable_bytes{job=\"node\",instance=\"$host\"}/node_memory_MemTotal_bytes{job=\"node\",instance=\"$host\"})) * 100 / 100) >= bool 95.0),\"slot\",\"critical\",\"\",\"\") or label_replace((round(max(node_memory_MemTotal_bytes{job=\"node\",instance=\"$host\"} - node_memory_MemAvailable_bytes{job=\"node\",instance=\"$host\"}) * 9.313225746154785e-10,0.01)),\"slot\",\"r0\",\"\",\"\") or label_replace((round(max(node_memory_MemAvailable_bytes{job=\"node\",instance=\"$host\"}) * 9.313225746154785e-10,0.01)),\"slot\",\"r1\",\"\",\"\") or label_replace((round(max(node_memory_SwapTotal_bytes{job=\"node\",instance=\"$host\"} - node_memory_SwapFree_bytes{job=\"node\",instance=\"$host\"}) * 9.313225746154785e-10,0.01)),\"slot\",\"r2\",\"\",\"\")",
+                        "instant": true,
+                        "range": false,
+                        "legendFormat": "",
+                        "format": "table"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "rowsToFields",
+                  "spec": {
+                    "id": "rowsToFields",
+                    "options": {
+                      "mappings": [
+                        {
+                          "fieldName": "slot",
+                          "handlerKey": "field.name"
+                        },
+                        {
+                          "fieldName": "Value",
+                          "handlerKey": "field.value"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "marcusolsson-dynamictext-panel",
+            "version": "",
+            "spec": {
+              "options": {
+                "renderMode": "everyRow",
+                "editor": {
+                  "language": "html",
+                  "format": "auto"
+                },
+                "styles": ".dt-row { padding:0; height:100%; width:100%; box-sizing:border-box; }",
+                "content": "<div style=\"display:flex;align-items:center;justify-content:space-evenly;gap:clamp(8px,4%,64px);container-type:inline-size;height:100%;width:100%;box-sizing:border-box;padding:8px 3%;background:linear-gradient(110deg,#30BFD018,transparent);border:1px solid #30BFD055;border-radius:14px\"><div style=\"width:min(42%,176px);aspect-ratio:1;border-radius:50%;background:conic-gradient(#30BFD0 0 {{#if usage includeZero=true}}{{usage}}{{else}}0{{/if}}%,#30343D 0);color:{{#if critical}}#FF5252{{else}}{{#if warning}}#F2CC0C{{else}}#D8DCE5{{/if}}{{/if}};display:grid;place-items:center;flex:none\" title=\"\"><div style=\"width:76%;aspect-ratio:1;border-radius:50%;background:#181a1f;display:grid;place-items:center;font-size:clamp(12px,7cqw,32px);font-weight:700\">{{#if usage includeZero=true}}{{usage}}%{{else}}—{{/if}}</div></div><div style=\"display:grid;gap:clamp(10px,2cqw,16px);line-height:1.2\"><div style=\"display:flex;align-items:center;gap:clamp(6px,1.5cqw,12px)\"><span aria-hidden=\"true\" style=\"flex:none;width:clamp(16px,3.2cqw,22px);aspect-ratio:1;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzBCRkQwIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNSA1aDE0djE0SDVaTTkgOWg2djZIOVpNOSAydjNtNi0zdjNNOSAxOXYzbTYtM3YzTTIgOWgzbS0zIDZoM20xNC02aDNtLTMgNmgzIi8+PC9zdmc+) center/contain no-repeat\"></span><div style=\"display:grid;gap:2px\"><b style=\"white-space:nowrap;font-size:clamp(14px,3.3cqw,22px);color:#30BFD0\">{{#if r0 includeZero=true}}{{r0}} GiB{{else}}—{{/if}}</b><span style=\"color:#a7b1c2;font-size:clamp(12px,2.1cqw,14px)\">用量</span></div></div><div style=\"display:flex;align-items:center;gap:clamp(6px,1.5cqw,12px)\"><span aria-hidden=\"true\" style=\"flex:none;width:clamp(16px,3.2cqw,22px);aspect-ratio:1;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzBCRkQwIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA5VjRoMTh2MTZIM1Y5Wk0zIDE0aDVsMiAzaDRsMi0zaDUiLz48L3N2Zz4=) center/contain no-repeat\"></span><div style=\"display:grid;gap:2px\"><b style=\"white-space:nowrap;font-size:clamp(14px,3.3cqw,22px);color:#30BFD0\">{{#if r1 includeZero=true}}{{r1}} GiB{{else}}—{{/if}}</b><span style=\"color:#a7b1c2;font-size:clamp(12px,2.1cqw,14px)\">可用</span></div></div><div style=\"display:flex;align-items:center;gap:clamp(6px,1.5cqw,12px)\"><span aria-hidden=\"true\" style=\"flex:none;width:clamp(16px,3.2cqw,22px);aspect-ratio:1;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzBCRkQwIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMjIgMTJhMTAgMTAgMCAxIDEtMjAgMCAxMCAxMCAwIDEgMSAyMCAwTTEyIDZ2NmwtNCAyIi8+PC9zdmc+) center/contain no-repeat\"></span><div style=\"display:grid;gap:2px\"><b style=\"white-space:nowrap;font-size:clamp(14px,3.3cqw,22px);color:#30BFD0\">{{#if r2 includeZero=true}}{{r2}} GiB{{else}}—{{/if}}</b><span style=\"color:#a7b1c2;font-size:clamp(12px,2.1cqw,14px)\">SWAP</span></div></div></div></div>",
+                "defaultContent": "暂无实时数据"
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-5204": {
+        "kind": "Panel",
+        "spec": {
+          "id": 5204,
+          "title": "",
+          "transparent": true,
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_replace((round(max(100*(1-node_filesystem_avail_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"}/node_filesystem_size_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"})) * 100 / 100,0.1)),\"slot\",\"usage\",\"\",\"\") or label_replace(((max(100*(1-node_filesystem_avail_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"}/node_filesystem_size_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"})) * 100 / 100) >= bool 90.0),\"slot\",\"warning\",\"\",\"\") or label_replace(((max(100*(1-node_filesystem_avail_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"}/node_filesystem_size_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"})) * 100 / 100) >= bool 95.0),\"slot\",\"critical\",\"\",\"\") or label_replace((round(max(node_filesystem_size_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"}) * 9.313225746154785e-10,0.01)),\"slot\",\"r0\",\"\",\"\") or label_replace((round(max(node_filesystem_size_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"} - node_filesystem_avail_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"}) * 9.313225746154785e-10,0.01)),\"slot\",\"r1\",\"\",\"\") or label_replace((round(max(node_filesystem_avail_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"}) * 9.313225746154785e-10,0.01)),\"slot\",\"r2\",\"\",\"\")",
+                        "instant": true,
+                        "range": false,
+                        "legendFormat": "",
+                        "format": "table"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "rowsToFields",
+                  "spec": {
+                    "id": "rowsToFields",
+                    "options": {
+                      "mappings": [
+                        {
+                          "fieldName": "slot",
+                          "handlerKey": "field.name"
+                        },
+                        {
+                          "fieldName": "Value",
+                          "handlerKey": "field.value"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "marcusolsson-dynamictext-panel",
+            "version": "",
+            "spec": {
+              "options": {
+                "renderMode": "everyRow",
+                "editor": {
+                  "language": "html",
+                  "format": "auto"
+                },
+                "styles": ".dt-row { padding:0; height:100%; width:100%; box-sizing:border-box; }",
+                "content": "<div style=\"display:flex;align-items:center;justify-content:space-evenly;gap:clamp(8px,4%,64px);container-type:inline-size;height:100%;width:100%;box-sizing:border-box;padding:8px 3%;background:linear-gradient(110deg,#FF9F0A18,transparent);border:1px solid #FF9F0A55;border-radius:14px\"><div style=\"width:min(42%,176px);aspect-ratio:1;border-radius:50%;background:conic-gradient(#FF9F0A 0 {{#if usage includeZero=true}}{{usage}}{{else}}0{{/if}}%,#30343D 0);color:{{#if critical}}#FF5252{{else}}{{#if warning}}#F2CC0C{{else}}#D8DCE5{{/if}}{{/if}};display:grid;place-items:center;flex:none\" title=\"\"><div style=\"width:76%;aspect-ratio:1;border-radius:50%;background:#181a1f;display:grid;place-items:center;font-size:clamp(12px,7cqw,32px);font-weight:700\">{{#if usage includeZero=true}}{{usage}}%{{else}}—{{/if}}</div></div><div style=\"display:grid;gap:clamp(10px,2cqw,16px);line-height:1.2\"><div style=\"display:flex;align-items:center;gap:clamp(6px,1.5cqw,12px)\"><span aria-hidden=\"true\" style=\"flex:none;width:clamp(16px,3.2cqw,22px);aspect-ratio:1;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkY5RjBBIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMiAxM2w0LTloMTJsNCA5djdIMlpNMiAxM2gyME02IDE2LjVoMW0zIDBoMSIvPjwvc3ZnPg==) center/contain no-repeat\"></span><div style=\"display:grid;gap:2px\"><b style=\"white-space:nowrap;font-size:clamp(14px,3.3cqw,22px);color:#FF9F0A\">{{#if r0 includeZero=true}}{{r0}} GiB{{else}}—{{/if}}</b><span style=\"color:#a7b1c2;font-size:clamp(12px,2.1cqw,14px)\">总容量</span></div></div><div style=\"display:flex;align-items:center;gap:clamp(6px,1.5cqw,12px)\"><span aria-hidden=\"true\" style=\"flex:none;width:clamp(16px,3.2cqw,22px);aspect-ratio:1;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkY5RjBBIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTAgM2E5IDkgMCAxIDAgMTEgMTFIMTBaTTE0IDJ2OGg4YTkgOSAwIDAgMC04LThaIi8+PC9zdmc+) center/contain no-repeat\"></span><div style=\"display:grid;gap:2px\"><b style=\"white-space:nowrap;font-size:clamp(14px,3.3cqw,22px);color:#FF9F0A\">{{#if r1 includeZero=true}}{{r1}} GiB{{else}}—{{/if}}</b><span style=\"color:#a7b1c2;font-size:clamp(12px,2.1cqw,14px)\">已用</span></div></div><div style=\"display:flex;align-items:center;gap:clamp(6px,1.5cqw,12px)\"><span aria-hidden=\"true\" style=\"flex:none;width:clamp(16px,3.2cqw,22px);aspect-ratio:1;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkY5RjBBIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA5VjRoMTh2MTZIM1Y5Wk0zIDE0aDVsMiAzaDRsMi0zaDUiLz48L3N2Zz4=) center/contain no-repeat\"></span><div style=\"display:grid;gap:2px\"><b style=\"white-space:nowrap;font-size:clamp(14px,3.3cqw,22px);color:#FF9F0A\">{{#if r2 includeZero=true}}{{r2}} GiB{{else}}—{{/if}}</b><span style=\"color:#a7b1c2;font-size:clamp(12px,2.1cqw,14px)\">可用</span></div></div></div></div>",
+                "defaultContent": "暂无实时数据"
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-5205": {
+        "kind": "Panel",
+        "spec": {
+          "id": 5205,
+          "title": "",
+          "transparent": true,
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_replace((round(sum(rate(node_network_receive_bytes_total{job=\"node\",instance=\"$host\",exported_device!~\"lo|veth.*|br-.*|docker.*\"}[5m])) / 1024,0.1)),\"slot\",\"download\",\"\",\"\") or label_replace((round((sum(rate(node_network_receive_bytes_total{job=\"node\",instance=\"$host\",exported_device!~\"lo|veth.*|br-.*|docker.*\"}[5m])) >= 1048576) / 1048576,0.01)),\"slot\",\"downloadFast\",\"\",\"\") or label_replace((round(sum(node_network_receive_bytes_total{job=\"node\",instance=\"$host\",exported_device!~\"lo|veth.*|br-.*|docker.*\"}) / 1073741824,0.01)),\"slot\",\"downloadTotal\",\"\",\"\") or label_replace((round(sum(rate(node_network_transmit_bytes_total{job=\"node\",instance=\"$host\",exported_device!~\"lo|veth.*|br-.*|docker.*\"}[5m])) / 1024,0.1)),\"slot\",\"upload\",\"\",\"\") or label_replace((round((sum(rate(node_network_transmit_bytes_total{job=\"node\",instance=\"$host\",exported_device!~\"lo|veth.*|br-.*|docker.*\"}[5m])) >= 1048576) / 1048576,0.01)),\"slot\",\"uploadFast\",\"\",\"\") or label_replace((round(sum(node_network_transmit_bytes_total{job=\"node\",instance=\"$host\",exported_device!~\"lo|veth.*|br-.*|docker.*\"}) / 1073741824,0.01)),\"slot\",\"uploadTotal\",\"\",\"\") or label_replace((round(sum(node_network_up{job=\"node\",instance=\"$host\",exported_device!~\"lo|veth.*|br-.*|docker.*\"}))),\"slot\",\"active\",\"\",\"\") or label_replace((round(sum(node_network_receive_errs_total{job=\"node\",instance=\"$host\",exported_device!~\"lo|veth.*|br-.*|docker.*\"}))),\"slot\",\"rx\",\"\",\"\") or label_replace((round(sum(node_network_transmit_errs_total{job=\"node\",instance=\"$host\",exported_device!~\"lo|veth.*|br-.*|docker.*\"}))),\"slot\",\"tx\",\"\",\"\")",
+                        "instant": true,
+                        "range": false,
+                        "legendFormat": "",
+                        "format": "table"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "rowsToFields",
+                  "spec": {
+                    "id": "rowsToFields",
+                    "options": {
+                      "mappings": [
+                        {
+                          "fieldName": "slot",
+                          "handlerKey": "field.name"
+                        },
+                        {
+                          "fieldName": "Value",
+                          "handlerKey": "field.value"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "marcusolsson-dynamictext-panel",
+            "version": "",
+            "spec": {
+              "options": {
+                "renderMode": "everyRow",
+                "editor": {
+                  "language": "html",
+                  "format": "auto"
+                },
+                "styles": "\n    .dt-row {padding:0;height:100%;width:100%;box-sizing:border-box}\n    .net-card {container-type:inline-size;height:100%;display:grid;grid-template-rows:2fr 1fr;\n      background:linear-gradient(110deg,#818CF816,#C4B5FD09);border:1px solid #818CF855;\n      border-radius:14px;text-align:center;font-variant-numeric:tabular-nums}\n    .net-pair,.net-radio {display:grid;grid-template-columns:repeat(2,1fr);align-items:center}\n    .net-side {font-size:14px;font-weight:600;line-height:1.3}\n    .net-side + .net-side {border-left:1px solid #80808040}\n    .net-side span {display:inline-block;border-radius:50%;width:24px;line-height:24px;font-size:18px}\n    .net-side strong {display:block;font-size:clamp(17px,5cqw,32px);margin:6px 0}\n    .net-side small {font-size:clamp(12px,2.5cqw,16px)}\n    .net-total,.net-radio {color:#A7B1C2;font-size:clamp(12px,2cqw,14px);font-weight:400}\n    .net-radio {grid-template-columns:repeat(3,1fr);border-top:1px solid #80808040;margin:0 3%}\n    .net-radio strong {display:block;color:#D8DCE5;margin-top:3px;font-size:clamp(12px,2.5cqw,16px)}\n    @container (max-width:320px) {\n      .net-side small {display:block}\n      .net-radio {margin:0}\n    }\n    ",
+                "content": "<div class=\"net-card\"><div class=\"net-pair\"><div class=\"net-side\" style=\"color:#818CF8\"><div><span style=\"background:#818CF822\">↓</span> 下载</div><strong>{{#if downloadFast}}{{downloadFast}}<small> MiB/s</small>{{else}}{{#if download includeZero=true}}{{download}}<small> KiB/s</small>{{else}}—{{/if}}{{/if}}</strong><div class=\"net-total\">累计 {{#if downloadTotal includeZero=true}}{{downloadTotal}} GiB{{else}}—{{/if}}</div></div><div class=\"net-side\" style=\"color:#C4B5FD\"><div><span style=\"background:#C4B5FD22\">↑</span> 上传</div><strong>{{#if uploadFast}}{{uploadFast}}<small> MiB/s</small>{{else}}{{#if upload includeZero=true}}{{upload}}<small> KiB/s</small>{{else}}—{{/if}}{{/if}}</strong><div class=\"net-total\">累计 {{#if uploadTotal includeZero=true}}{{uploadTotal}} GiB{{else}}—{{/if}}</div></div></div><div class=\"net-radio\"><div>在线接口<strong>{{#if active includeZero=true}}{{active}}{{else}}—{{/if}}</strong></div><div>接收错误<strong>{{#if rx includeZero=true}}{{rx}}{{else}}—{{/if}}</strong></div><div>发送错误<strong>{{#if tx includeZero=true}}{{tx}}{{else}}—{{/if}}</strong></div></div></div>",
+                "defaultContent": "暂无实时数据"
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-6100": {
+        "kind": "Panel",
+        "spec": {
+          "id": 6100,
+          "title": "硬件温度",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_join((node_hwmon_temp_celsius{job=\"node\",instance=\"$host\"} * on(instance,chip) group_left(chip_name) node_hwmon_chip_names{job=\"node\",instance=\"$host\"} or on(instance,chip) label_replace(node_hwmon_temp_celsius{job=\"node\",instance=\"$host\"},\"chip_name\",\"$1\",\"chip\",\"(.+)\")) * on(instance,chip,sensor) group_left(label) (node_hwmon_sensor_label{job=\"node\",instance=\"$host\"} or on(instance,chip,sensor) label_replace((node_hwmon_temp_celsius{job=\"node\",instance=\"$host\"} * 0 + 1),\"label\",\"$1\",\"sensor\",\"(.+)\")),\"reading\",\" · \",\"chip_name\",\"label\")",
+                        "instant": false,
+                        "range": true,
+                        "legendFormat": "{{reading}}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                },
+                "legend": {
+                  "showLegend": true,
+                  "placement": "bottom",
+                  "displayMode": "table",
+                  "calcs": [
+                    "lastNotNull",
+                    "min",
+                    "max",
+                    "mean"
+                  ]
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "suffix:°C",
+                  "decimals": 1
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-6101": {
+        "kind": "Panel",
+        "spec": {
+          "id": 6101,
+          "title": "芯片与供电电压",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_join((node_hwmon_in_volts{job=\"node\",instance=\"$host\"} * on(instance,chip) group_left(chip_name) node_hwmon_chip_names{job=\"node\",instance=\"$host\"} or on(instance,chip) label_replace(node_hwmon_in_volts{job=\"node\",instance=\"$host\"},\"chip_name\",\"$1\",\"chip\",\"(.+)\")) * on(instance,chip,sensor) group_left(label) (node_hwmon_sensor_label{job=\"node\",instance=\"$host\"} or on(instance,chip,sensor) label_replace((node_hwmon_in_volts{job=\"node\",instance=\"$host\"} * 0 + 1),\"label\",\"$1\",\"sensor\",\"(.+)\")),\"reading\",\" · \",\"chip_name\",\"label\")",
+                        "instant": false,
+                        "range": true,
+                        "legendFormat": "{{reading}}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                },
+                "legend": {
+                  "showLegend": true,
+                  "placement": "bottom",
+                  "displayMode": "table",
+                  "calcs": [
+                    "lastNotNull",
+                    "min",
+                    "max",
+                    "mean"
+                  ]
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "suffix:V",
+                  "decimals": 3
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-6102": {
+        "kind": "Panel",
+        "spec": {
+          "id": 6102,
+          "title": "供电电流",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_join((node_hwmon_curr_amps{job=\"node\",instance=\"$host\"} * on(instance,chip) group_left(chip_name) node_hwmon_chip_names{job=\"node\",instance=\"$host\"} or on(instance,chip) label_replace(node_hwmon_curr_amps{job=\"node\",instance=\"$host\"},\"chip_name\",\"$1\",\"chip\",\"(.+)\")) * on(instance,chip,sensor) group_left(label) (node_hwmon_sensor_label{job=\"node\",instance=\"$host\"} or on(instance,chip,sensor) label_replace((node_hwmon_curr_amps{job=\"node\",instance=\"$host\"} * 0 + 1),\"label\",\"$1\",\"sensor\",\"(.+)\")),\"reading\",\" · \",\"chip_name\",\"label\")",
+                        "instant": false,
+                        "range": true,
+                        "legendFormat": "{{reading}}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                },
+                "legend": {
+                  "showLegend": true,
+                  "placement": "bottom",
+                  "displayMode": "table",
+                  "calcs": [
+                    "lastNotNull",
+                    "min",
+                    "max",
+                    "mean"
+                  ]
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "suffix:A",
+                  "decimals": 2
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-6103": {
+        "kind": "Panel",
+        "spec": {
+          "id": 6103,
+          "title": "硬件功率",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_join((node_hwmon_power_watt{job=\"node\",instance=\"$host\"} * on(instance,chip) group_left(chip_name) node_hwmon_chip_names{job=\"node\",instance=\"$host\"} or on(instance,chip) label_replace(node_hwmon_power_watt{job=\"node\",instance=\"$host\"},\"chip_name\",\"$1\",\"chip\",\"(.+)\")) * on(instance,chip,sensor) group_left(label) (node_hwmon_sensor_label{job=\"node\",instance=\"$host\"} or on(instance,chip,sensor) label_replace((node_hwmon_power_watt{job=\"node\",instance=\"$host\"} * 0 + 1),\"label\",\"$1\",\"sensor\",\"(.+)\")),\"reading\",\" · \",\"chip_name\",\"label\")",
+                        "instant": false,
+                        "range": true,
+                        "legendFormat": "{{reading}}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                },
+                "legend": {
+                  "showLegend": true,
+                  "placement": "bottom",
+                  "displayMode": "table",
+                  "calcs": [
+                    "lastNotNull",
+                    "min",
+                    "max",
+                    "mean"
+                  ]
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "suffix:W",
+                  "decimals": 2
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-6104": {
+        "kind": "Panel",
+        "spec": {
+          "id": 6104,
+          "title": "硬件时钟",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_join((node_hwmon_freq_freq_mhz{job=\"node\",instance=\"$host\"} * on(instance,chip) group_left(chip_name) node_hwmon_chip_names{job=\"node\",instance=\"$host\"} or on(instance,chip) label_replace(node_hwmon_freq_freq_mhz{job=\"node\",instance=\"$host\"},\"chip_name\",\"$1\",\"chip\",\"(.+)\")) * on(instance,chip,sensor) group_left(label) (node_hwmon_sensor_label{job=\"node\",instance=\"$host\"} or on(instance,chip,sensor) label_replace((node_hwmon_freq_freq_mhz{job=\"node\",instance=\"$host\"} * 0 + 1),\"label\",\"$1\",\"sensor\",\"(.+)\")),\"reading\",\" · \",\"chip_name\",\"label\")",
+                        "instant": false,
+                        "range": true,
+                        "legendFormat": "{{reading}}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                },
+                "legend": {
+                  "showLegend": true,
+                  "placement": "bottom",
+                  "displayMode": "table",
+                  "calcs": [
+                    "lastNotNull",
+                    "min",
+                    "max",
+                    "mean"
+                  ]
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "suffix:MHz",
+                  "decimals": 0
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-6105": {
+        "kind": "Panel",
+        "spec": {
+          "id": 6105,
+          "title": "散热档位",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_replace(infra_fan_cur_state{job=\"node\",instance=\"$host\"},\"reading\",\"$1\",\"fan\",\"(.+)\")",
+                        "instant": false,
+                        "range": true,
+                        "legendFormat": "{{reading}}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                },
+                "legend": {
+                  "showLegend": true,
+                  "placement": "bottom",
+                  "displayMode": "table",
+                  "calcs": [
+                    "lastNotNull",
+                    "min",
+                    "max",
+                    "mean"
+                  ]
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "decimals": 0
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
       }
     },
     "layout": {
@@ -3658,68 +4542,17 @@
                 "kind": "AutoGridLayout",
                 "spec": {
                   "columnWidthMode": "custom",
-                  "columnWidth": 155,
+                  "columnWidth": 370,
                   "rowHeightMode": "custom",
-                  "rowHeight": 116,
-                  "maxColumnCount": 5,
+                  "rowHeight": 300,
+                  "maxColumnCount": 1,
                   "items": [
                     {
                       "kind": "AutoGridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-1076"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "AutoGridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-1077"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "AutoGridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-1080"
-                        },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
-                      }
-                    },
-                    {
-                      "kind": "AutoGridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-1078"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "AutoGridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-1079"
+                          "name": "panel-5010"
                         }
                       }
                     }
@@ -3733,94 +4566,74 @@
             "spec": {
               "title": "CPU · 处理器",
               "collapse": false,
+              "hideHeader": false,
               "layout": {
-                "kind": "AutoGridLayout",
+                "kind": "GridLayout",
                 "spec": {
-                  "columnWidthMode": "custom",
-                  "columnWidth": 390,
-                  "rowHeightMode": "custom",
-                  "rowHeight": 268,
-                  "maxColumnCount": 2,
                   "items": [
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-5201"
+                        },
+                        "x": 0,
+                        "y": 0,
+                        "width": 24,
+                        "height": 6
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-51"
                         },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        "x": 0,
+                        "y": 6,
+                        "width": 12,
+                        "height": 8
                       }
                     },
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-9"
-                        }
+                        },
+                        "x": 12,
+                        "y": 6,
+                        "width": 12,
+                        "height": 8
                       }
                     },
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-2021"
                         },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        "x": 0,
+                        "y": 14,
+                        "width": 12,
+                        "height": 8
                       }
                     },
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-11"
                         },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        "x": 12,
+                        "y": 14,
+                        "width": 12,
+                        "height": 8
                       }
                     }
                   ]
@@ -3831,111 +4644,76 @@
           {
             "kind": "RowsLayoutRow",
             "spec": {
-              "title": "GPU · 显卡",
+              "title": "GPU · 图形处理器",
               "collapse": false,
+              "hideHeader": false,
               "layout": {
-                "kind": "AutoGridLayout",
+                "kind": "GridLayout",
                 "spec": {
-                  "columnWidthMode": "custom",
-                  "columnWidth": 390,
-                  "rowHeightMode": "custom",
-                  "rowHeight": 268,
-                  "maxColumnCount": 2,
                   "items": [
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-5202"
+                        },
+                        "x": 0,
+                        "y": 0,
+                        "width": 24,
+                        "height": 6
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-3101"
                         },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        "x": 0,
+                        "y": 6,
+                        "width": 12,
+                        "height": 8
                       }
                     },
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-2026"
                         },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        "x": 12,
+                        "y": 6,
+                        "width": 12,
+                        "height": 8
                       }
                     },
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-2028"
                         },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        "x": 0,
+                        "y": 14,
+                        "width": 12,
+                        "height": 8
                       }
                     },
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-2027"
                         },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        "x": 12,
+                        "y": 14,
+                        "width": 12,
+                        "height": 8
                       }
                     }
                   ]
@@ -3946,96 +4724,76 @@
           {
             "kind": "RowsLayoutRow",
             "spec": {
-              "title": "内存 · RAM",
+              "title": "内存",
               "collapse": false,
+              "hideHeader": false,
               "layout": {
-                "kind": "AutoGridLayout",
+                "kind": "GridLayout",
                 "spec": {
-                  "columnWidthMode": "custom",
-                  "columnWidth": 390,
-                  "rowHeightMode": "custom",
-                  "rowHeight": 268,
-                  "maxColumnCount": 2,
                   "items": [
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-5203"
+                        },
+                        "x": 0,
+                        "y": 0,
+                        "width": 24,
+                        "height": 6
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-3104"
                         },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        "x": 0,
+                        "y": 6,
+                        "width": 12,
+                        "height": 8
                       }
                     },
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-13"
-                        }
+                        },
+                        "x": 12,
+                        "y": 6,
+                        "width": 12,
+                        "height": 8
                       }
                     },
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-26"
                         },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        "x": 0,
+                        "y": 14,
+                        "width": 12,
+                        "height": 8
                       }
                     },
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-27"
                         },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        "x": 12,
+                        "y": 14,
+                        "width": 12,
+                        "height": 8
                       }
                     }
                   ]
@@ -4046,96 +4804,156 @@
           {
             "kind": "RowsLayoutRow",
             "spec": {
-              "title": "存储 · 磁盘与文件系统",
+              "title": "磁盘",
               "collapse": false,
+              "hideHeader": false,
               "layout": {
-                "kind": "AutoGridLayout",
+                "kind": "GridLayout",
                 "spec": {
-                  "columnWidthMode": "custom",
-                  "columnWidth": 390,
-                  "rowHeightMode": "custom",
-                  "rowHeight": 268,
-                  "maxColumnCount": 2,
                   "items": [
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-5204"
+                        },
+                        "x": 0,
+                        "y": 0,
+                        "width": 24,
+                        "height": 6
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-3102"
                         },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        "x": 0,
+                        "y": 6,
+                        "width": 12,
+                        "height": 8
                       }
                     },
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-50"
                         },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        "x": 12,
+                        "y": 6,
+                        "width": 12,
+                        "height": 8
                       }
                     },
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-14"
-                        }
+                        },
+                        "x": 0,
+                        "y": 14,
+                        "width": 12,
+                        "height": 8
                       }
                     },
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-37"
                         },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        "x": 12,
+                        "y": 14,
+                        "width": 12,
+                        "height": 8
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": "网络与接口",
+              "collapse": false,
+              "hideHeader": false,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-5205"
+                        },
+                        "x": 0,
+                        "y": 0,
+                        "width": 24,
+                        "height": 6
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-2038"
+                        },
+                        "x": 0,
+                        "y": 6,
+                        "width": 12,
+                        "height": 8
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-2041"
+                        },
+                        "x": 12,
+                        "y": 6,
+                        "width": 12,
+                        "height": 8
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-2039"
+                        },
+                        "x": 0,
+                        "y": 14,
+                        "width": 12,
+                        "height": 8
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-2040"
+                        },
+                        "x": 12,
+                        "y": 14,
+                        "width": 12,
+                        "height": 8
                       }
                     }
                   ]
@@ -4147,86 +4965,62 @@
             "kind": "RowsLayoutRow",
             "spec": {
               "title": "散热 · 热区与风扇",
-              "collapse": false,
+              "collapse": true,
+              "hideHeader": false,
               "layout": {
-                "kind": "AutoGridLayout",
+                "kind": "GridLayout",
                 "spec": {
-                  "columnWidthMode": "custom",
-                  "columnWidth": 390,
-                  "rowHeightMode": "custom",
-                  "rowHeight": 268,
-                  "maxColumnCount": 2,
                   "items": [
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-1080"
+                        },
+                        "x": 0,
+                        "y": 0,
+                        "width": 12,
+                        "height": 8
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-3103"
                         },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        "x": 12,
+                        "y": 0,
+                        "width": 12,
+                        "height": 8
                       }
                     },
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-2023"
                         },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        "x": 0,
+                        "y": 8,
+                        "width": 12,
+                        "height": 8
                       }
                     },
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-2024"
                         },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        "x": 12,
+                        "y": 8,
+                        "width": 12,
+                        "height": 8
                       }
                     }
                   ]
@@ -4426,94 +5220,87 @@
             "spec": {
               "title": "系统 · 进程与调度",
               "collapse": false,
+              "hideHeader": false,
               "layout": {
-                "kind": "AutoGridLayout",
+                "kind": "GridLayout",
                 "spec": {
-                  "columnWidthMode": "custom",
-                  "columnWidth": 390,
-                  "rowHeightMode": "custom",
-                  "rowHeight": 268,
-                  "maxColumnCount": 2,
                   "items": [
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-4010"
+                        },
+                        "x": 0,
+                        "y": 0,
+                        "width": 12,
+                        "height": 8
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-1076"
+                        },
+                        "x": 12,
+                        "y": 0,
+                        "width": 12,
+                        "height": 8
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-2022"
                         },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        "x": 0,
+                        "y": 8,
+                        "width": 12,
+                        "height": 8
                       }
                     },
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-29"
                         },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        "x": 12,
+                        "y": 8,
+                        "width": 12,
+                        "height": 8
                       }
                     },
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-16"
                         },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        "x": 0,
+                        "y": 16,
+                        "width": 12,
+                        "height": 8
                       }
                     },
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-20"
-                        }
+                        },
+                        "x": 12,
+                        "y": 16,
+                        "width": 12,
+                        "height": 8
                       }
                     }
                   ]
@@ -4524,15 +5311,16 @@
           {
             "kind": "RowsLayoutRow",
             "spec": {
-              "title": "网络接口",
-              "collapse": false,
+              "title": "传感器",
+              "collapse": true,
+              "hideHeader": false,
               "layout": {
                 "kind": "AutoGridLayout",
                 "spec": {
                   "columnWidthMode": "custom",
-                  "columnWidth": 390,
+                  "columnWidth": 480,
                   "rowHeightMode": "custom",
-                  "rowHeight": 268,
+                  "rowHeight": 410,
                   "maxColumnCount": 2,
                   "items": [
                     {
@@ -4540,22 +5328,7 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-2038"
-                        },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
+                          "name": "panel-6100"
                         }
                       }
                     },
@@ -4564,22 +5337,7 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-2041"
-                        },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
+                          "name": "panel-6101"
                         }
                       }
                     },
@@ -4588,22 +5346,7 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-2039"
-                        },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
+                          "name": "panel-6102"
                         }
                       }
                     },
@@ -4612,22 +5355,25 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-2040"
-                        },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
+                          "name": "panel-6103"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-6104"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-6105"
                         }
                       }
                     }

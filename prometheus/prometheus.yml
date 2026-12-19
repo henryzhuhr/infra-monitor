@@ -2,9 +2,21 @@ global:
   scrape_interval: 60s
 rule_files: ["rules/*.yml"]
 scrape_configs:
-  - job_name: node
-    file_sd_configs:
-      - files: ["targets/hosts*.local.yml"]
+  - job_name: macos_otel
+    static_configs:
+      - targets: ["otel-collector:8889"]
+  - job_name: otel_hosts
+    scrape_interval: 15s
+    honor_labels: true
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: jetson_node_cpu_seconds_total
+        target_label: __name__
+        replacement: node_cpu_seconds_total
+      - action: labeldrop
+        regex: "http_scheme|net_host_name|net_host_port|server_address|server_port|service_instance_id|service_name|url_scheme"
+    static_configs:
+      - targets: ["otel-collector:8890"]
   - job_name: network
     scrape_interval: 15s
     file_sd_configs:

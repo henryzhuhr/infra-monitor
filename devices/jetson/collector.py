@@ -29,7 +29,7 @@ def cpu_metrics():
             yield f'node_boot_time_seconds {fields[0]}'
         elif key.startswith('cpu') and key[3:].isdigit():
             cpu = key[3:]
-            for mode, idx in [('idle', 3), ('iowait', 4)]:
+            for idx, mode in enumerate(('user', 'nice', 'system', 'idle', 'iowait', 'irq', 'softirq', 'steal')):
                 yield f'node_cpu_seconds_total{{cpu="{cpu}",mode="{mode}"}} {int(fields[idx])/TICKS}'
             freq = number(Path(f'/sys/devices/system/cpu/{key}/cpufreq/scaling_cur_freq'))
             if freq is not None:
@@ -81,10 +81,27 @@ def hwmon_metrics():
                     yield f'jetson_power_watts{{rail="{rail}"}} {mv*ma/1e6}'
 
 
+def network_metrics():
+    for nic in SYS.glob('net/*'):
+        if not (nic / 'device').exists() or not nic.name.startswith(('en', 'eth', 'wl')):
+            continue
+        if not nic.name.replace('-', '').replace('_', '').replace('.', '').isalnum():
+            continue
+        for counter in ('rx_bytes', 'tx_bytes', 'rx_errors', 'tx_errors'):
+            value = number(nic / 'statistics' / counter)
+            if value is not None:
+                yield f'jetson_net_{counter}_total{{interface="{nic.name}"}} {value}'
+        for field in ('carrier', 'speed'):
+            value = number(nic / field)
+            if value is not None:
+                yield f'jetson_net_{field}{{interface="{nic.name}"}} {value}'
+
+
 def metrics():
     yield f'node_time_seconds {time.time()}'
     yield from cpu_metrics()
     yield from system_metrics()
+    yield from network_metrics()
     yield from thermal_and_gpu_metrics()
     yield from hwmon_metrics()
     yield f'jetson_collector_cpu_seconds_total {time.process_time()}'

@@ -106,3 +106,24 @@ sudo systemctl enable --now infra-wan.timer
 升级前备份原来的 `grafana/dashboards/01 · 网络监控/topology.local.json`（如存在）。升级后将其移至 `grafana/dashboards/network/topology.local.json`，或从私有配置重新生成。若使用树莓派配置副本，请先对比并合并新版 `devices/raspberry-pi-4b/compose.yaml` 到 `compose.override.yaml`。如需沿用中文文件夹，在启动前按[目录说明](architecture.md)修改 YAML 中的 `folder`。旧部署若已有同名文件夹，升级前请核对其 UID，沿用原 UID 可避免与新配置冲突。
 
 恢复旧树莓派备份时，标准覆盖文件会在内存中迁移到新版挂载路径，原备份保持不变。若旧路径出现在自定义覆盖文件中，恢复会在写入前中止。复制整个备份目录到 `local/backups/` 下未占用的有效备份编号，参考新版树莓派配置合并副本中的 `compose.override.yaml`，保留自定义设置，再用副本编号恢复。
+
+## 通过 OpenTelemetry Collector 采集主机
+
+Linux、Jetson 和树莓派沿用现有 exporter。中心的 Collector 从
+`prometheus/targets/hosts*.local.yml` 发现目标，默认每 60 秒抓取，
+保留目标的 `__scrape_interval__` 覆盖。Prometheus 每 15 秒从内部端口
+8890 读取最新值，保留原有 job、instance 和设备标签。Jetson 的无类型 CPU
+指标在 Collector 内临时改名，入库时还原，避免与 Node Exporter 的计数器冲突。
+
+升级时备份 Compose、Collector 和 Prometheus 配置，保留本机覆盖文件与数据卷。
+同步 `otel/collector.yaml` 和 Compose 服务，启动 `otel-collector`，
+再将 Prometheus 的 node 直采任务替换为 otel_hosts，重启 Prometheus。
+等待一个完整采集周期后检查 `up{job="otel_hosts"}` 和 `up{job="node"}`，
+分开判断中心采集故障和单台设备离线。回退时恢复原有 node 任务并重启
+Prometheus。若 Mac 正使用 OTLP，保留 Collector 的 Mac 管道。
+
+Mac Stats 的传感器批次由 Collector `prometheusremotewrite` exporter 写入
+Prometheus 的 `/api/v1/write`，因此中心 Prometheus 需启用
+`--web.enable-remote-write-receiver`。这条管道保留 OTLP 样本时间戳；不要将
+remote-write 接口或 Collector 接收端口直接暴露到公网。其他快照指标仍由
+Prometheus 抓取 Collector 的内部 exporter。
