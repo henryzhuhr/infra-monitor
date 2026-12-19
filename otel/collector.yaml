@@ -1,0 +1,50 @@
+receivers:
+  prometheus/hosts:
+    config:
+      scrape_configs:
+        - job_name: node
+          scrape_interval: 60s
+          # The Jetson exporter emits an untyped CPU counter.
+          metric_relabel_configs:
+            - source_labels: [device, __name__]
+              regex: "jetson;node_cpu_seconds_total"
+              target_label: __name__
+              replacement: jetson_node_cpu_seconds_total
+          file_sd_configs:
+            - files: ["/etc/otelcol/targets/hosts*.local.yml"]
+              refresh_interval: 1m
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+  otlp/sensors:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4320
+exporters:
+  prometheus/hosts:
+    endpoint: 0.0.0.0:8890
+    add_metric_suffixes: false
+    resource_to_telemetry_conversion:
+      enabled: true
+    metric_expiration: 2m
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    resource_to_telemetry_conversion:
+      enabled: true
+    metric_expiration: 5m
+  prometheusremotewrite/sensors:
+    endpoint: http://prometheus:9090/api/v1/write
+    resource_to_telemetry_conversion:
+      enabled: false
+service:
+  pipelines:
+    metrics/hosts:
+      receivers: [prometheus/hosts]
+      exporters: [prometheus/hosts]
+    metrics:
+      receivers: [otlp]
+      exporters: [prometheus]
+    metrics/sensors:
+      receivers: [otlp/sensors]
+      exporters: [prometheusremotewrite/sensors]

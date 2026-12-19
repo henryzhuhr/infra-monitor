@@ -32,6 +32,8 @@ for folder in (root / 'grafana/dashboards', root / 'devices'):
         if path.name.endswith('.local.json'):
             continue
         data = json.loads(path.read_text())
+        if folder == root / 'devices' and path.name in ('summary-fields.json', 'thresholds.json'):
+            continue
         uid = data.get('uid') or data.get('metadata', {}).get('name')
         if not uid or uid in uids:
             sys.exit(f'[ERROR] Missing or duplicate dashboard UID in {path.name}')

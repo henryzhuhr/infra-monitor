@@ -63,6 +63,27 @@
                     "refId": "A",
                     "hidden": false
                   }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_replace((time() - last_over_time(macos_snapshot_timestamp_seconds{job=\"macos_otel\"}[24h]) < bool 300), \"display\", \"$1\", \"device\", \"(.+)\")",
+                        "instant": false,
+                        "legendFormat": "{{display}}",
+                        "range": true
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
                 }
               ],
               "transformations": [],
@@ -210,13 +231,34 @@
                         "name": "home-prom"
                       },
                       "spec": {
-                        "expr": "(100 - 100 * avg by(instance)(rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\"}[5m]))) * on(instance) group_left(display) (0 * label_replace(label_replace(label_replace(up{job=\"node\"}, \"display\", \"$1\", \"instance\", \"(.+)\"), \"display\", \"树莓派\", \"device\", \"raspberry\"), \"display\", \"$1\", \"hostname\", \"(.+)\") + 1)",
+                        "expr": "(100 * (1 - sum by(instance)(rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\"}[5m])) / sum by(instance)(rate(node_cpu_seconds_total{job=\"node\"}[5m])))) * on(instance) group_left(display) (0 * label_replace(label_replace(label_replace(up{job=\"node\"}, \"display\", \"$1\", \"instance\", \"(.+)\"), \"display\", \"树莓派\", \"device\", \"raspberry\"), \"display\", \"$1\", \"hostname\", \"(.+)\") + 1)",
                         "instant": false,
                         "legendFormat": "{{display}}",
                         "range": true
                       }
                     },
                     "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_replace(((macos_cpu_percent{job=\"macos_otel\"}) and on(device) (time() - macos_snapshot_timestamp_seconds{job=\"macos_otel\"} < 300)), \"display\", \"$1\", \"device\", \"(.+)\")",
+                        "instant": false,
+                        "legendFormat": "{{display}}",
+                        "range": true
+                      }
+                    },
+                    "refId": "B",
                     "hidden": false
                   }
                 }
@@ -247,7 +289,29 @@
                 "defaults": {
                   "unit": "percent",
                   "decimals": 1,
-                  "noValue": "暂无数据"
+                  "noValue": "暂无数据",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#5794F2",
+                        "value": null
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 85
+                      },
+                      {
+                        "color": "red",
+                        "value": 95
+                      }
+                    ]
+                  },
+                  "custom": {
+                    "thresholdsStyle": {
+                      "mode": "dashed"
+                    }
+                  }
                 },
                 "overrides": []
               }
@@ -286,6 +350,27 @@
                     "refId": "A",
                     "hidden": false
                   }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_replace(((macos_memory_used_percent{job=\"macos_otel\"}) and on(device) (time() - macos_snapshot_timestamp_seconds{job=\"macos_otel\"} < 300)), \"display\", \"$1\", \"device\", \"(.+)\")",
+                        "instant": false,
+                        "legendFormat": "{{display}}",
+                        "range": true
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
                 }
               ],
               "transformations": [],
@@ -314,7 +399,29 @@
                 "defaults": {
                   "unit": "percent",
                   "decimals": 1,
-                  "noValue": "暂无数据"
+                  "noValue": "暂无数据",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#36C5D8",
+                        "value": null
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 85
+                      },
+                      {
+                        "color": "red",
+                        "value": 95
+                      }
+                    ]
+                  },
+                  "custom": {
+                    "thresholdsStyle": {
+                      "mode": "dashed"
+                    }
+                  }
                 },
                 "overrides": []
               }
@@ -353,53 +460,7 @@
                     "refId": "A",
                     "hidden": false
                   }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "timeseries",
-            "version": "",
-            "spec": {
-              "options": {
-                "legend": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "displayMode": "list",
-                  "placement": "bottom",
-                  "showLegend": true
                 },
-                "tooltip": {
-                  "mode": "multi"
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "percent",
-                  "decimals": 1,
-                  "noValue": "暂无数据"
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-1084": {
-        "kind": "Panel",
-        "spec": {
-          "id": 1084,
-          "title": "磁盘占用 · 根分区",
-          "description": "",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
                 {
                   "kind": "PanelQuery",
                   "spec": {
@@ -411,13 +472,13 @@
                         "name": "home-prom"
                       },
                       "spec": {
-                        "expr": "(100*(1-node_filesystem_avail_bytes{job=\"node\",mountpoint=\"/\"}/node_filesystem_size_bytes{job=\"node\",mountpoint=\"/\"})) * on(instance) group_left(display) (0 * label_replace(label_replace(label_replace(up{job=\"node\"}, \"display\", \"$1\", \"instance\", \"(.+)\"), \"display\", \"树莓派\", \"device\", \"raspberry\"), \"display\", \"$1\", \"hostname\", \"(.+)\") + 1)",
+                        "expr": "label_replace(((100 * stats_GPU_InfoReader_list_0_utilization{job=\"macos_otel\"}) and on(device) (time() - macos_snapshot_timestamp_seconds{job=\"macos_otel\"} < 300)), \"display\", \"$1\", \"device\", \"(.+)\")",
                         "instant": false,
                         "legendFormat": "{{display}}",
                         "range": true
                       }
                     },
-                    "refId": "A",
+                    "refId": "B",
                     "hidden": false
                   }
                 }
@@ -448,7 +509,139 @@
                 "defaults": {
                   "unit": "percent",
                   "decimals": 1,
-                  "noValue": "暂无数据"
+                  "noValue": "暂无数据",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#B877D9",
+                        "value": null
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 90
+                      },
+                      {
+                        "color": "red",
+                        "value": 98
+                      }
+                    ]
+                  },
+                  "custom": {
+                    "thresholdsStyle": {
+                      "mode": "dashed"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-1084": {
+        "kind": "Panel",
+        "spec": {
+          "id": 1084,
+          "title": "磁盘使用率",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "(100*(1-node_filesystem_avail_bytes{job=\"node\",mountpoint=\"/\"}/node_filesystem_size_bytes{job=\"node\",mountpoint=\"/\"})) * on(instance) group_left(display) (0 * label_replace(label_replace(label_replace(up{job=\"node\"}, \"display\", \"$1\", \"instance\", \"(.+)\"), \"display\", \"树莓派\", \"device\", \"raspberry\"), \"display\", \"$1\", \"hostname\", \"(.+)\") + 1)",
+                        "instant": false,
+                        "legendFormat": "{{display}}",
+                        "range": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_replace(((100 * (1 - stats_Disk_CapacityReader_array_0_free{job=\"macos_otel\"} / ignoring(stats_field) (stats_Disk_CapacityReader_array_0_size{job=\"macos_otel\"} > 0))) and on(device) (time() - macos_snapshot_timestamp_seconds{job=\"macos_otel\"} < 300)), \"display\", \"$1\", \"device\", \"(.+)\")",
+                        "instant": false,
+                        "legendFormat": "{{display}}",
+                        "range": true
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 1,
+                  "noValue": "暂无数据",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#FF9830",
+                        "value": null
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 90
+                      },
+                      {
+                        "color": "red",
+                        "value": 95
+                      }
+                    ]
+                  },
+                  "custom": {
+                    "thresholdsStyle": {
+                      "mode": "dashed"
+                    }
+                  }
                 },
                 "overrides": []
               }
@@ -487,6 +680,27 @@
                     "refId": "A",
                     "hidden": false
                   }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_replace(((max by(device) (stats_sensor_reading{job=\"macos_otel\",sensor_unit=\"°C\",sensor_visible=\"yes\"})) and on(device) (time() - macos_snapshot_timestamp_seconds{job=\"macos_otel\"} < 300)), \"display\", \"$1\", \"device\", \"(.+)\")",
+                        "instant": false,
+                        "legendFormat": "{{display}}",
+                        "range": true
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
                 }
               ],
               "transformations": [],
@@ -515,7 +729,29 @@
                 "defaults": {
                   "unit": "celsius",
                   "decimals": 1,
-                  "noValue": "暂无数据"
+                  "noValue": "暂无数据",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#5794F2",
+                        "value": null
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 80
+                      },
+                      {
+                        "color": "red",
+                        "value": 90
+                      }
+                    ]
+                  },
+                  "custom": {
+                    "thresholdsStyle": {
+                      "mode": "dashed"
+                    }
+                  }
                 },
                 "overrides": []
               }
@@ -552,6 +788,27 @@
                       }
                     },
                     "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_replace((time() - last_over_time(macos_snapshot_timestamp_seconds{job=\"macos_otel\"}[24h]) < bool 300), \"display\", \"$1\", \"device\", \"(.+)\")",
+                        "instant": true,
+                        "legendFormat": "{{display}}",
+                        "range": false
+                      }
+                    },
+                    "refId": "B",
                     "hidden": false
                   }
                 }
@@ -648,13 +905,34 @@
                         "name": "home-prom"
                       },
                       "spec": {
-                        "expr": "(100 - 100 * avg by(instance)(rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\"}[5m]))) * on(instance) group_left(display) (0 * label_replace(label_replace(label_replace(up{job=\"node\"}, \"display\", \"$1\", \"instance\", \"(.+)\"), \"display\", \"树莓派\", \"device\", \"raspberry\"), \"display\", \"$1\", \"hostname\", \"(.+)\") + 1)",
+                        "expr": "(100 * (1 - sum by(instance)(rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\"}[5m])) / sum by(instance)(rate(node_cpu_seconds_total{job=\"node\"}[5m])))) * on(instance) group_left(display) (0 * label_replace(label_replace(label_replace(up{job=\"node\"}, \"display\", \"$1\", \"instance\", \"(.+)\"), \"display\", \"树莓派\", \"device\", \"raspberry\"), \"display\", \"$1\", \"hostname\", \"(.+)\") + 1)",
                         "instant": true,
                         "legendFormat": "{{display}}",
                         "range": false
                       }
                     },
                     "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_replace(((macos_cpu_percent{job=\"macos_otel\"}) and on(device) (time() - macos_snapshot_timestamp_seconds{job=\"macos_otel\"} < 300)), \"display\", \"$1\", \"device\", \"(.+)\")",
+                        "instant": true,
+                        "legendFormat": "{{display}}",
+                        "range": false
+                      }
+                    },
+                    "refId": "B",
                     "hidden": false
                   }
                 }
@@ -665,32 +943,47 @@
           },
           "vizConfig": {
             "kind": "VizConfig",
-            "group": "stat",
+            "group": "gauge",
             "version": "",
             "spec": {
               "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "auto",
-                "orientation": "vertical",
+                "orientation": "auto",
                 "reduceOptions": {
                   "calcs": [
                     "lastNotNull"
                   ],
                   "values": false
                 },
-                "textMode": "value_and_name",
-                "wideLayout": true
+                "showThresholdMarkers": true,
+                "showThresholdLabels": false
               },
               "fieldConfig": {
                 "defaults": {
                   "unit": "percent",
                   "decimals": 1,
                   "color": {
-                    "mode": "fixed",
-                    "fixedColor": "blue"
+                    "mode": "thresholds"
                   },
-                  "noValue": "暂无数据"
+                  "noValue": "暂无数据",
+                  "min": 0,
+                  "max": 100,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#5794F2",
+                        "value": null
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 85
+                      },
+                      {
+                        "color": "red",
+                        "value": 95
+                      }
+                    ]
+                  }
                 },
                 "overrides": []
               }
@@ -729,6 +1022,27 @@
                     "refId": "A",
                     "hidden": false
                   }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_replace(((100 * stats_GPU_InfoReader_list_0_utilization{job=\"macos_otel\"}) and on(device) (time() - macos_snapshot_timestamp_seconds{job=\"macos_otel\"} < 300)), \"display\", \"$1\", \"device\", \"(.+)\")",
+                        "instant": true,
+                        "legendFormat": "{{display}}",
+                        "range": false
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
                 }
               ],
               "transformations": [],
@@ -737,32 +1051,47 @@
           },
           "vizConfig": {
             "kind": "VizConfig",
-            "group": "stat",
+            "group": "gauge",
             "version": "",
             "spec": {
               "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "auto",
-                "orientation": "vertical",
+                "orientation": "auto",
                 "reduceOptions": {
                   "calcs": [
                     "lastNotNull"
                   ],
                   "values": false
                 },
-                "textMode": "value_and_name",
-                "wideLayout": true
+                "showThresholdMarkers": true,
+                "showThresholdLabels": false
               },
               "fieldConfig": {
                 "defaults": {
                   "unit": "percent",
                   "decimals": 1,
                   "color": {
-                    "mode": "fixed",
-                    "fixedColor": "blue"
+                    "mode": "thresholds"
                   },
-                  "noValue": "暂无数据"
+                  "noValue": "暂无数据",
+                  "min": 0,
+                  "max": 100,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#B877D9",
+                        "value": null
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 90
+                      },
+                      {
+                        "color": "red",
+                        "value": 98
+                      }
+                    ]
+                  }
                 },
                 "overrides": []
               }
@@ -801,6 +1130,27 @@
                     "refId": "A",
                     "hidden": false
                   }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_replace(((macos_memory_used_percent{job=\"macos_otel\"}) and on(device) (time() - macos_snapshot_timestamp_seconds{job=\"macos_otel\"} < 300)), \"display\", \"$1\", \"device\", \"(.+)\")",
+                        "instant": true,
+                        "legendFormat": "{{display}}",
+                        "range": false
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
                 }
               ],
               "transformations": [],
@@ -809,32 +1159,47 @@
           },
           "vizConfig": {
             "kind": "VizConfig",
-            "group": "stat",
+            "group": "gauge",
             "version": "",
             "spec": {
               "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "auto",
-                "orientation": "vertical",
+                "orientation": "auto",
                 "reduceOptions": {
                   "calcs": [
                     "lastNotNull"
                   ],
                   "values": false
                 },
-                "textMode": "value_and_name",
-                "wideLayout": true
+                "showThresholdMarkers": true,
+                "showThresholdLabels": false
               },
               "fieldConfig": {
                 "defaults": {
                   "unit": "percent",
                   "decimals": 1,
                   "color": {
-                    "mode": "fixed",
-                    "fixedColor": "blue"
+                    "mode": "thresholds"
                   },
-                  "noValue": "暂无数据"
+                  "noValue": "暂无数据",
+                  "min": 0,
+                  "max": 100,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#36C5D8",
+                        "value": null
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 85
+                      },
+                      {
+                        "color": "red",
+                        "value": 95
+                      }
+                    ]
+                  }
                 },
                 "overrides": []
               }
@@ -846,7 +1211,7 @@
         "kind": "Panel",
         "spec": {
           "id": 1204,
-          "title": "磁盘占用 · 根分区",
+          "title": "磁盘使用率",
           "description": "",
           "links": [],
           "data": {
@@ -873,6 +1238,27 @@
                     "refId": "A",
                     "hidden": false
                   }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_replace(((100 * (1 - stats_Disk_CapacityReader_array_0_free{job=\"macos_otel\"} / ignoring(stats_field) (stats_Disk_CapacityReader_array_0_size{job=\"macos_otel\"} > 0))) and on(device) (time() - macos_snapshot_timestamp_seconds{job=\"macos_otel\"} < 300)), \"display\", \"$1\", \"device\", \"(.+)\")",
+                        "instant": true,
+                        "legendFormat": "{{display}}",
+                        "range": false
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
                 }
               ],
               "transformations": [],
@@ -881,32 +1267,47 @@
           },
           "vizConfig": {
             "kind": "VizConfig",
-            "group": "stat",
+            "group": "gauge",
             "version": "",
             "spec": {
               "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "auto",
-                "orientation": "vertical",
+                "orientation": "auto",
                 "reduceOptions": {
                   "calcs": [
                     "lastNotNull"
                   ],
                   "values": false
                 },
-                "textMode": "value_and_name",
-                "wideLayout": true
+                "showThresholdMarkers": true,
+                "showThresholdLabels": false
               },
               "fieldConfig": {
                 "defaults": {
                   "unit": "percent",
                   "decimals": 1,
                   "color": {
-                    "mode": "fixed",
-                    "fixedColor": "blue"
+                    "mode": "thresholds"
                   },
-                  "noValue": "暂无数据"
+                  "noValue": "暂无数据",
+                  "min": 0,
+                  "max": 100,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#FF9830",
+                        "value": null
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 90
+                      },
+                      {
+                        "color": "red",
+                        "value": 95
+                      }
+                    ]
+                  }
                 },
                 "overrides": []
               }
@@ -945,6 +1346,27 @@
                     "refId": "A",
                     "hidden": false
                   }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "label_replace(((max by(device) (stats_sensor_reading{job=\"macos_otel\",sensor_unit=\"°C\",sensor_visible=\"yes\"})) and on(device) (time() - macos_snapshot_timestamp_seconds{job=\"macos_otel\"} < 300)), \"display\", \"$1\", \"device\", \"(.+)\")",
+                        "instant": true,
+                        "legendFormat": "{{display}}",
+                        "range": false
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
                 }
               ],
               "transformations": [],
@@ -975,10 +1397,98 @@
                   "unit": "celsius",
                   "decimals": 1,
                   "color": {
-                    "mode": "fixed",
-                    "fixedColor": "blue"
+                    "mode": "thresholds"
                   },
-                  "noValue": "暂无数据"
+                  "noValue": "暂无数据",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#5794F2",
+                        "value": null
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 80
+                      },
+                      {
+                        "color": "red",
+                        "value": 90
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-1210": {
+        "kind": "Panel",
+        "spec": {
+          "id": 1210,
+          "title": "磁盘告警 · 持续高占用",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "home-prom"
+                      },
+                      "spec": {
+                        "expr": "device:disk_used:percent and on(instance,device) ALERTS{alertname=\"DeviceDiskCritical\",alertstate=\"firing\"}",
+                        "instant": true,
+                        "legendFormat": "{{device}} · {{instance}}",
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "vertical",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "values": false
+                },
+                "textMode": "value_and_name",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 1,
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "red"
+                  },
+                  "noValue": "暂无告警"
                 },
                 "overrides": []
               }
@@ -1001,20 +1511,11 @@
                 "kind": "AutoGridLayout",
                 "spec": {
                   "columnWidthMode": "custom",
-                  "columnWidth": 180,
+                  "columnWidth": 370,
                   "rowHeightMode": "custom",
-                  "rowHeight": 180,
-                  "maxColumnCount": 6,
+                  "rowHeight": 185,
+                  "maxColumnCount": 3,
                   "items": [
-                    {
-                      "kind": "AutoGridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-1200"
-                        }
-                      }
-                    },
                     {
                       "kind": "AutoGridLayoutItem",
                       "spec": {
@@ -1072,6 +1573,59 @@
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-1205"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-1200"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": "",
+              "collapse": false,
+              "hideHeader": true,
+              "layout": {
+                "kind": "AutoGridLayout",
+                "spec": {
+                  "columnWidthMode": "custom",
+                  "columnWidth": 370,
+                  "rowHeightMode": "custom",
+                  "rowHeight": 96,
+                  "maxColumnCount": 1,
+                  "items": [
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-1210"
+                        },
+                        "conditionalRendering": {
+                          "kind": "ConditionalRenderingGroup",
+                          "spec": {
+                            "visibility": "show",
+                            "condition": "and",
+                            "items": [
+                              {
+                                "kind": "ConditionalRenderingData",
+                                "spec": {
+                                  "value": true
+                                }
+                              }
+                            ]
+                          }
                         }
                       }
                     }
@@ -1254,6 +1808,18 @@
         "icon": "dashboard",
         "tooltip": "",
         "url": "/d/jetson-health",
+        "tags": [],
+        "asDropdown": false,
+        "targetBlank": false,
+        "includeVars": false,
+        "keepTime": true
+      },
+      {
+        "title": "树莓派设备健康",
+        "type": "link",
+        "icon": "dashboard",
+        "tooltip": "",
+        "url": "/d/pi-health",
         "tags": [],
         "asDropdown": false,
         "targetBlank": false,

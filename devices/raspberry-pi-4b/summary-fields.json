@@ -1,0 +1,42 @@
+{
+  "panel-2": [
+    "CPU 使用率",
+    "percent",
+    "100 * (1 - sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\",mode=\"idle\"}[5m])) / sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\"}[5m])))"
+  ],
+  "panel-3": [
+    "内存使用率",
+    "percent",
+    "100 * (1 - node_memory_MemAvailable_bytes{job=\"node\",instance=\"$host\"} / node_memory_MemTotal_bytes{job=\"node\",instance=\"$host\"})"
+  ],
+  "panel-4002": [
+    "磁盘使用率",
+    "percent",
+    "100 * (1 - node_filesystem_avail_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"} / node_filesystem_size_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"})"
+  ],
+  "panel-4": [
+    "SoC 温度",
+    "celsius",
+    "node_thermal_zone_temp{job=\"node\",instance=\"$host\",zone=\"0\"}"
+  ],
+  "panel-4003": [
+    "下载速率",
+    "Bps",
+    "sum(rate(pi_net_rx_bytes_total{job=\"node\",instance=\"$host\"}[5m]))"
+  ],
+  "panel-4004": [
+    "上传速率",
+    "Bps",
+    "sum(rate(pi_net_tx_bytes_total{job=\"node\",instance=\"$host\"}[5m]))"
+  ],
+  "panel-21": null,
+  "panel-5": null,
+  "panel-6": null,
+  "panel-4005": [
+    "系统负载",
+    "short",
+    "node_load1{job=\"node\",instance=\"$host\"}"
+  ],
+  "panel-1": null,
+  "panel-1080": null
+}

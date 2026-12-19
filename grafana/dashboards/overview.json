@@ -1,604 +1,351 @@
 {
   "uid": "infra-overview",
   "title": "00 · 基础设施总览",
-  "schemaVersion": 39,
+  "schemaVersion": 41,
   "timezone": "browser",
-  "refresh": "30s",
+  "refresh": "1m",
   "time": {
-    "from": "now-6h",
+    "from": "now-24h",
     "to": "now"
   },
   "panels": [
     {
-      "id": 1000,
-      "title": "在线主机",
-      "type": "stat",
       "datasource": {
         "type": "prometheus",
         "uid": "home-prom"
       },
-      "targets": [
-        {
-          "expr": "sum(up{job=\"node\"})",
-          "refId": "A",
-          "legendFormat": "{{instance}}",
-          "instant": true,
-          "range": false
-        }
-      ],
       "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "noValue": "暂无数据",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "blue"
-          }
-        },
+        "defaults": {},
         "overrides": []
       },
-      "options": {
-        "graphMode": "none",
-        "textMode": "value",
-        "colorMode": "value",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "values": false
-        }
-      },
       "gridPos": {
-        "x": 0,
-        "y": 0,
+        "h": 5,
         "w": 6,
-        "h": 4
-      }
-    },
-    {
-      "id": 1001,
-      "title": "采集异常",
-      "type": "stat",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "home-prom"
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "maxDataPoints": 120,
+      "options": {
+        "editorMode": "code",
+        "getOption": "\nconst series=context.panel.data.series,f=series.find(s=>s.refId==='A')?.fields||[]\nconst t=f.find(x=>x.type==='time')?.values||[],v=f.find(x=>x.type==='number')?.values||[]\nconst n=series.find(s=>s.refId==='B')?.fields.find(x=>x.type==='number')?.values.at(-1)\nconst c=0===3&&n>0?'#ff776e':'#55dbaf'\nreturn {animation:false,title:{text:Number.isFinite(n)?n.toFixed(0)+' 台':'暂无数据',left:8,top:3,textStyle:{fontSize:26,color:c}},grid:{left:8,right:8,top:49,bottom:8},tooltip:{trigger:'axis',renderMode:'richText',confine:true},xAxis:{type:'time',show:false},yAxis:{type:'value',show:false,min:r=>Math.max(0,r.min-1),max:r=>r.max+1},series:[{type:'line',name:'在线设备',showSymbol:false,lineStyle:{color:c,width:2},areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:c+'88'},{offset:1,color:c+'05'}]}},data:Array.from(t,(x,i)=>[x,v[i]])}]}"
       },
       "targets": [
         {
-          "expr": "sum(1-up{job=~\"node|network\"})",
-          "refId": "A",
-          "legendFormat": "{{instance}}",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "noValue": "暂无数据",
-          "color": {
-            "mode": "thresholds"
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
           },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "green"
-              },
-              {
-                "value": 1,
-                "color": "red"
-              }
-            ]
-          }
+          "expr": "sum(up{job=\"node\"})",
+          "format": "time_series",
+          "instant": false,
+          "range": true,
+          "refId": "A"
         },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "expr": "sum(up{job=\"node\"})",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "在线设备",
+      "type": "volkovlabs-echarts-panel"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "fieldConfig": {
+        "defaults": {},
         "overrides": []
       },
-      "options": {
-        "graphMode": "none",
-        "textMode": "value",
-        "colorMode": "value",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "values": false
-        }
-      },
       "gridPos": {
+        "h": 5,
+        "w": 6,
         "x": 6,
-        "y": 0,
-        "w": 6,
-        "h": 4
-      }
+        "y": 0
+      },
+      "id": 2,
+      "maxDataPoints": 120,
+      "options": {
+        "editorMode": "code",
+        "getOption": "\nconst series=context.panel.data.series,f=series.find(s=>s.refId==='A')?.fields||[]\nconst t=f.find(x=>x.type==='time')?.values||[],v=f.find(x=>x.type==='number')?.values||[]\nconst n=series.find(s=>s.refId==='B')?.fields.find(x=>x.type==='number')?.values.at(-1)\nconst c=1===3&&n>0?'#ff776e':'#45ccdf'\nreturn {animation:false,title:{text:Number.isFinite(n)?n.toFixed(1)+'%':'暂无数据',left:8,top:3,textStyle:{fontSize:26,color:c}},grid:{left:8,right:8,top:49,bottom:8},tooltip:{trigger:'axis',renderMode:'richText',confine:true},xAxis:{type:'time',show:false},yAxis:{type:'value',show:false,min:r=>Math.max(0,r.min-1),max:r=>r.max+1},series:[{type:'line',name:'网络可用率 · 5 分钟',showSymbol:false,lineStyle:{color:c,width:2},areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:c+'88'},{offset:1,color:c+'05'}]}},data:Array.from(t,(x,i)=>[x,v[i]])}]}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "expr": "100*avg(avg_over_time(probe_success{job=\"network\",module=~\"ping|dns\"}[5m]))",
+          "format": "time_series",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "expr": "100*avg(avg_over_time(probe_success{job=\"network\",module=~\"ping|dns\"}[5m]))",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "网络可用率 · 5 分钟",
+      "type": "volkovlabs-echarts-panel"
     },
     {
-      "id": 1002,
-      "title": "网络成功率 · 5 分钟",
-      "type": "stat",
       "datasource": {
         "type": "prometheus",
         "uid": "home-prom"
       },
-      "targets": [
-        {
-          "expr": "avg(avg_over_time(probe_success{job=\"network\",module=~\"ping|dns\"}[5m])) * 100",
-          "refId": "A",
-          "legendFormat": "{{instance}}",
-          "instant": true,
-          "range": false
-        }
-      ],
       "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "noValue": "暂无数据",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "blue"
-          }
-        },
+        "defaults": {},
         "overrides": []
       },
-      "options": {
-        "graphMode": "none",
-        "textMode": "value",
-        "colorMode": "value",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "values": false
-        }
-      },
       "gridPos": {
+        "h": 5,
+        "w": 6,
         "x": 12,
-        "y": 0,
-        "w": 6,
-        "h": 4
-      }
+        "y": 0
+      },
+      "id": 3,
+      "maxDataPoints": 120,
+      "options": {
+        "editorMode": "code",
+        "getOption": "\nconst series=context.panel.data.series,f=series.find(s=>s.refId==='A')?.fields||[]\nconst t=f.find(x=>x.type==='time')?.values||[],v=f.find(x=>x.type==='number')?.values||[]\nconst n=series.find(s=>s.refId==='B')?.fields.find(x=>x.type==='number')?.values.at(-1)\nconst c=2===3&&n>0?'#ff776e':'#a796ff'\nreturn {animation:false,title:{text:Number.isFinite(n)?n.toFixed(1)+'%':'暂无数据',left:8,top:3,textStyle:{fontSize:26,color:c}},grid:{left:8,right:8,top:49,bottom:8},tooltip:{trigger:'axis',renderMode:'richText',confine:true},xAxis:{type:'time',show:false},yAxis:{type:'value',show:false,min:r=>Math.max(0,r.min-1),max:r=>r.max+1},series:[{type:'line',name:'服务可用率 · 5 分钟',showSymbol:false,lineStyle:{color:c,width:2},areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:c+'88'},{offset:1,color:c+'05'}]}},data:Array.from(t,(x,i)=>[x,v[i]])}]}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "expr": "100*avg(avg_over_time(probe_success{job=\"network\",module=~\"ssh|tcp|http|https|wan_https\"}[5m]))",
+          "format": "time_series",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "expr": "100*avg(avg_over_time(probe_success{job=\"network\",module=~\"ssh|tcp|http|https|wan_https\"}[5m]))",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "服务可用率 · 5 分钟",
+      "type": "volkovlabs-echarts-panel"
     },
     {
-      "id": 1003,
-      "title": "服务成功率 · 5 分钟",
-      "type": "stat",
       "datasource": {
         "type": "prometheus",
         "uid": "home-prom"
       },
-      "targets": [
-        {
-          "expr": "avg(avg_over_time(probe_success{job=\"network\",module=~\"ssh|tcp|http|https\"}[5m])) * 100",
-          "refId": "A",
-          "legendFormat": "{{instance}}",
-          "instant": true,
-          "range": false
-        }
-      ],
       "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "noValue": "暂无数据",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "blue"
-          }
-        },
+        "defaults": {},
         "overrides": []
       },
-      "options": {
-        "graphMode": "none",
-        "textMode": "value",
-        "colorMode": "value",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "values": false
-        }
-      },
       "gridPos": {
+        "h": 5,
+        "w": 6,
         "x": 18,
-        "y": 0,
-        "w": 6,
-        "h": 4
-      }
+        "y": 0
+      },
+      "id": 4,
+      "maxDataPoints": 120,
+      "options": {
+        "editorMode": "code",
+        "getOption": "\nconst series=context.panel.data.series,f=series.find(s=>s.refId==='A')?.fields||[]\nconst t=f.find(x=>x.type==='time')?.values||[],v=f.find(x=>x.type==='number')?.values||[]\nconst n=series.find(s=>s.refId==='B')?.fields.find(x=>x.type==='number')?.values.at(-1)\nconst c=3===3&&n>0?'#ff776e':'#68aaff'\nreturn {animation:false,title:{text:Number.isFinite(n)?n.toFixed(0)+' 条':'暂无数据',left:8,top:3,textStyle:{fontSize:26,color:c}},grid:{left:8,right:8,top:49,bottom:8},tooltip:{trigger:'axis',renderMode:'richText',confine:true},xAxis:{type:'time',show:false},yAxis:{type:'value',show:false,min:r=>Math.max(0,r.min-1),max:r=>r.max+1},series:[{type:'line',name:'触发中 · Prometheus',showSymbol:false,lineStyle:{color:c,width:2},areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:c+'88'},{offset:1,color:c+'05'}]}},data:Array.from(t,(x,i)=>[x,v[i]])}]}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "expr": "count(ALERTS{alertstate=\"firing\"}) or vector(0)",
+          "format": "time_series",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "expr": "count(ALERTS{alertstate=\"firing\"}) or vector(0)",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "触发中 · Prometheus",
+      "type": "volkovlabs-echarts-panel"
     },
     {
-      "type": "row",
-      "title": "网络",
-      "collapsed": false,
-      "panels": [],
-      "id": 504,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
       "gridPos": {
+        "h": 9,
+        "w": 12,
         "x": 0,
-        "y": 4,
+        "y": 5
+      },
+      "id": 11,
+      "maxDataPoints": 240,
+      "options": {
+        "editorMode": "code",
+        "getOption": "\nreturn {animation:false,color:['#48d5c7','#ffac64'],legend:{bottom:0,textStyle:{color:'#b5bed0'}},tooltip:{trigger:'axis',confine:true,renderMode:'richText'},grid:{top:22,left:48,right:20,bottom:55},xAxis:{type:'time',splitNumber:3},yAxis:{type:'value',name:'ms',splitLine:{lineStyle:{color:'#323c49'}}},series:context.panel.data.series.map(s=>{const t=s.fields.find(f=>f.type==='time').values,v=s.fields.find(f=>f.type==='number').values;return {name:s.refId==='A'?'平均':'最高',type:'line',showSymbol:false,lineStyle:{width:1.6},areaStyle:{opacity:.12},data:Array.from(t,(x,i)=>[x,v[i]==null?null:+v[i].toFixed(2)])}})}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "expr": "1000*avg(probe_duration_seconds{job=\"network\",module=\"ping\"} and probe_success == 1)",
+          "format": "time_series",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "expr": "1000*max(probe_duration_seconds{job=\"network\",module=\"ping\"} and probe_success == 1)",
+          "format": "time_series",
+          "instant": false,
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "网络延迟 · Ping 均值与最高值",
+      "type": "volkovlabs-echarts-panel"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 5
+      },
+      "hideTimeOverride": true,
+      "id": 12,
+      "maxDataPoints": 168,
+      "options": {
+        "editorMode": "code",
+        "getOption": "const f=context.panel.data.series[0]?.fields||[],t=f.find(x=>x.type==='time')?.values||[],v=f.find(x=>x.type==='number')?.values||[]\nconst data=[],days=[]\nconst end=Math.floor((t.at(-1)||Date.now())/3600000)*3600000\nconst readings=new Map(Array.from(t,(x,i)=>[x,v[i]]))\nfor(let j=167;j>=0;j--){const x=end-j*3600000,val=readings.get(x),d=new Date(x-3600000),day=(d.getMonth()+1)+'/'+d.getDate();if(!days.includes(day))days.push(day);data.push([d.getHours(),days.indexOf(day),Number.isFinite(val)?+val.toFixed(2):-1])}\nreturn {animation:false,tooltip:{confine:true,renderMode:'richText',formatter:p=>days[p.value[1]]+' '+p.value[0]+':00 · '+(p.value[2]<0?'无数据':p.value[2]+'%')},grid:{left:45,right:10,top:12,bottom:58},xAxis:{type:'category',data:Array.from({length:24},(_,i)=>i+'时'),axisLabel:{interval:5}},yAxis:{type:'category',data:days,axisLabel:{interval:0}},visualMap:{type:'piecewise',bottom:0,left:'center',orient:'horizontal',itemWidth:10,itemGap:5,textStyle:{color:'#b4bfd1',fontSize:10},pieces:[{lt:0,label:'无数据',color:'#343f50'},{gte:0,lt:95,label:'<95%',color:'#eb7360'},{gte:95,lt:100,label:'95–<100%',color:'#e5af58'},{gte:100,label:'100%',color:'#32bca8'}]},series:[{type:'heatmap',data,itemStyle:{borderColor:'#191c21',borderWidth:2,borderRadius:3}}]}\n"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "expr": "100*avg(avg_over_time(probe_success{job=\"network\",module=~\"ping|dns\"}[1h]))",
+          "format": "time_series",
+          "instant": false,
+          "interval": "1h",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "timeFrom": "7d",
+      "title": "网络可用率 · 近 7 天 / 小时",
+      "type": "volkovlabs-echarts-panel"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
         "w": 24,
-        "h": 1
-      }
-    },
-    {
-      "id": 1009,
-      "title": "探测成功率 · 5 分钟",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "home-prom"
-      },
-      "targets": [
-        {
-          "expr": "100 * instance:probe_success:ratio5m{job=\"network\",module=~\"ping|dns\"}",
-          "refId": "A",
-          "legendFormat": "{{instance}}",
-          "instant": false,
-          "range": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "noValue": "暂无数据",
-          "min": 0,
-          "max": 100
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": [
-            "lastNotNull"
-          ]
-        }
-      },
-      "gridPos": {
         "x": 0,
-        "y": 5,
-        "w": 12,
-        "h": 8
-      }
-    },
-    {
-      "id": 1010,
-      "title": "探测耗时",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "home-prom"
+        "y": 14
+      },
+      "id": 13,
+      "options": {
+        "editorMode": "code",
+        "getOption": "\nconst rows=context.panel.data.series.filter(f=>f.refId!=='C'&&f.fields.some(x=>x.type==='number'&&Number.isFinite(x.values.at(-1)))).map(f=>{const l=f.fields.find(x=>x.type==='number')?.labels||{};return (l.alertname||l.module||'')+'  '+(l.instance||l.device||'')})\nreturn {title:{left:8,top:'center',text:rows.length?rows.slice(0,2).join('  ·  ')+(rows.length>2?'  …':''):context.panel.data.series.some(f=>f.refId==='C'&&f.fields.some(x=>x.type==='number'&&x.values.at(-1)>0))?'●  暂无告警或失败探测':'等待探测数据',textStyle:{fontSize:13,color:rows.length?'#ffad62':'#72ceaa',width:context.panel.chart.getWidth()-35,overflow:'truncate'}},tooltip:{},series:[]}"
       },
       "targets": [
         {
-          "expr": "probe_duration_seconds{job=\"network\",module=~\"ping|dns\"}",
-          "refId": "A",
-          "legendFormat": "{{instance}}",
-          "instant": false,
-          "range": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "noValue": "暂无数据"
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "expr": "ALERTS{alertstate=\"firing\"}",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "refId": "A"
         },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": [
-            "lastNotNull"
-          ]
-        }
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 5,
-        "w": 12,
-        "h": 8
-      }
-    },
-    {
-      "type": "row",
-      "title": "服务",
-      "collapsed": false,
-      "panels": [],
-      "id": 513,
-      "gridPos": {
-        "x": 0,
-        "y": 13,
-        "w": 24,
-        "h": 1
-      }
-    },
-    {
-      "id": 1014,
-      "title": "探测成功率 · 5 分钟",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "home-prom"
-      },
-      "targets": [
         {
-          "expr": "100 * instance:probe_success:ratio5m{job=\"network\",module=~\"ssh|tcp|http|https\"}",
-          "refId": "A",
-          "legendFormat": "{{instance}}",
-          "instant": false,
-          "range": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "noValue": "暂无数据",
-          "min": 0,
-          "max": 100
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "expr": "probe_success{job=\"network\"} == 0",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "refId": "B"
         },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": [
-            "lastNotNull"
-          ]
-        }
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 14,
-        "w": 12,
-        "h": 8
-      }
-    },
-    {
-      "id": 1015,
-      "title": "探测耗时",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "home-prom"
-      },
-      "targets": [
         {
-          "expr": "probe_duration_seconds{job=\"network\",module=~\"ssh|tcp|http|https\"}",
-          "refId": "A",
-          "legendFormat": "{{instance}}",
-          "instant": false,
-          "range": true
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "expr": "count(probe_success{job=\"network\"})",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "refId": "C"
         }
       ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "noValue": "暂无数据"
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": [
-            "lastNotNull"
-          ]
-        }
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 14,
-        "w": 12,
-        "h": 8
-      }
-    },
-    {
-      "type": "row",
-      "title": "设备",
-      "collapsed": false,
-      "panels": [],
-      "id": 522,
-      "gridPos": {
-        "x": 0,
-        "y": 22,
-        "w": 24,
-        "h": 1
-      }
-    },
-    {
-      "id": 1019,
-      "title": "CPU 使用率",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "home-prom"
-      },
-      "targets": [
-        {
-          "expr": "100 - 100 * avg by(instance)(rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\"}[5m]))",
-          "refId": "A",
-          "legendFormat": "{{instance}}",
-          "instant": false,
-          "range": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "noValue": "暂无数据"
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": [
-            "lastNotNull"
-          ]
-        }
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 23,
-        "w": 12,
-        "h": 8
-      }
-    },
-    {
-      "id": 1020,
-      "title": "内存使用率",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "home-prom"
-      },
-      "targets": [
-        {
-          "expr": "100*(1-node_memory_MemAvailable_bytes{job=\"node\"}/node_memory_MemTotal_bytes{job=\"node\"})",
-          "refId": "A",
-          "legendFormat": "{{instance}}",
-          "instant": false,
-          "range": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "noValue": "暂无数据"
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": [
-            "lastNotNull"
-          ]
-        }
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 23,
-        "w": 12,
-        "h": 8
-      }
-    },
-    {
-      "id": 1023,
-      "title": "根分区占用",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "home-prom"
-      },
-      "targets": [
-        {
-          "expr": "100*(1-node_filesystem_avail_bytes{job=\"node\",mountpoint=\"/\"}/node_filesystem_size_bytes{job=\"node\",mountpoint=\"/\"})",
-          "refId": "A",
-          "legendFormat": "{{instance}}",
-          "instant": false,
-          "range": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "noValue": "暂无数据"
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": [
-            "lastNotNull"
-          ]
-        }
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 31,
-        "w": 12,
-        "h": 8
-      }
-    },
-    {
-      "id": 1024,
-      "title": "最高传感器温度",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "home-prom"
-      },
-      "targets": [
-        {
-          "expr": "max by(instance)(node_hwmon_temp_celsius{job=\"node\"} or node_thermal_zone_temp{job=\"node\"} or pi_pmic_temperature_celsius{job=\"node\"})",
-          "refId": "A",
-          "legendFormat": "{{instance}}",
-          "instant": false,
-          "range": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "celsius",
-          "noValue": "暂无数据"
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": [
-            "lastNotNull"
-          ]
-        }
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 31,
-        "w": 12,
-        "h": 8
-      }
+      "title": "当前告警与失败探测",
+      "type": "volkovlabs-echarts-panel"
     }
   ],
   "links": [

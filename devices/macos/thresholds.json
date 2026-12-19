@@ -1,0 +1,12 @@
+{
+  "cpu": [85, 95],
+  "gpu": [90, 98],
+  "memory": [85, 95],
+  "disk": [90, 95],
+  "temperature": [80, 90],
+  "pi_temperature": [70, 80],
+  "battery_temperature": [40, 45],
+  "charge": [20, 10],
+  "health": [85, 80],
+  "disk_alert": {"recovery": 92, "duration": "3h", "repeat_seconds": 3600}
+}

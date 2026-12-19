@@ -1,0 +1,50 @@
+{
+  "panel-1077": [
+    "CPU 使用率",
+    "percent",
+    "100 * (1 - sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\",mode=\"idle\"}[5m])) / sum(rate(node_cpu_seconds_total{job=\"node\",instance=\"$host\"}[5m])))"
+  ],
+  "panel-4001": [
+    "GPU 使用率",
+    "percent",
+    "max(node_drm_gpu_busy_percent{job=\"node\",instance=\"$host\"})"
+  ],
+  "panel-1078": [
+    "内存使用率",
+    "percent",
+    "100*(1-node_memory_MemAvailable_bytes{job=\"node\",instance=\"$host\"}/node_memory_MemTotal_bytes{job=\"node\",instance=\"$host\"})"
+  ],
+  "panel-1079": [
+    "磁盘使用率",
+    "percent",
+    "100*(1-node_filesystem_avail_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"}/node_filesystem_size_bytes{job=\"node\",instance=\"$host\",mountpoint=\"/\"})"
+  ],
+  "panel-4003": [
+    "下载速率",
+    "Bps",
+    "sum(rate(node_network_receive_bytes_total{job=\"node\",instance=\"$host\",exported_device!~\"lo|veth.*|br-.*|docker.*\"}[5m]))"
+  ],
+  "panel-4004": [
+    "上传速率",
+    "Bps",
+    "sum(rate(node_network_transmit_bytes_total{job=\"node\",instance=\"$host\",exported_device!~\"lo|veth.*|br-.*|docker.*\"}[5m]))"
+  ],
+  "panel-4006": [
+    "CPU 温度",
+    "celsius",
+    "max((node_hwmon_temp_celsius{job=\"node\",instance=\"$host\"} * on(instance,chip,sensor) group_left(label) node_hwmon_sensor_label{job=\"node\",instance=\"$host\"} or on(instance,chip,sensor) node_hwmon_temp_celsius{job=\"node\",instance=\"$host\"}) * on(instance,chip) group_left(chip_name) node_hwmon_chip_names{job=\"node\",instance=\"$host\",chip_name=~\"k10temp|coretemp|zenpower|cpu_thermal|cpu_temp\"})"
+  ],
+  "panel-1080": null,
+  "panel-4009": [
+    "可用内存",
+    "bytes",
+    "node_memory_MemAvailable_bytes{job=\"node\",instance=\"$host\"}"
+  ],
+  "panel-4005": [
+    "系统负载",
+    "short",
+    "node_load1{job=\"node\",instance=\"$host\"}"
+  ],
+  "panel-4010": null,
+  "panel-1076": null
+}
