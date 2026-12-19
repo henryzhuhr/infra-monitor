@@ -141,6 +141,10 @@ return () => {
 def mac_overview(title, age, bars, readings):
     # The panel can be much narrower than the viewport when Grafana's sidebars are open.
     styles = """
+ .device-live{display:inline-block;position:relative;width:.72em;height:.72em;border-radius:50%;background:currentColor;vertical-align:.02em}
+.device-live::after{content:'';position:absolute;inset:0;border-radius:50%;background:currentColor;animation:devicePulse 2.2s ease-out infinite}
+@keyframes devicePulse{from{transform:scale(1);opacity:.7}to{transform:scale(2.55);opacity:0}}
+@media(prefers-reduced-motion:reduce){.device-live::after{animation:none;display:none}}
     .mac-overview { container-type:inline-size; }
     .mac-card {
       display:flex; flex-direction:column; justify-content:space-between;
@@ -219,7 +223,7 @@ def mac_overview(title, age, bars, readings):
     content = (
         '<div class="mac-overview"><div class="mac-card"><div class="mac-header">'
         '<span class="mac-title" title="{{#if online}}在线{{else}}暂无上报{{/if}}' + age + '">'
-        '{{#if online}}●{{else}}○{{/if}}　' + title + '</span>'
+        '{{#if online}}<span class="device-live" aria-hidden="true"></span>{{else}}○{{/if}}　' + title + '</span>'
         '<span class="mac-age">{{#if online}}在线{{else}}暂无上报{{/if}}' + age + '</span></div>'
         '{{#if online}}<div class="mac-bars"><div class="mac-column">' + primary +
         '</div><div class="mac-column mac-extra">' + extra + '</div></div>'
