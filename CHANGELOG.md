@@ -4,6 +4,13 @@
 
 ## 未发布
 
+## [0.2.0] - 2026-12-19
+
+### 首页与设备导航
+
+- 保留原首页 UID 和导航，展示在线设备、网络与服务可用率、Prometheus 告警、动态采集拓扑、设备卡片和近七天热力图。
+- 设备卡片按可用指标显示 GPU 和温度，在线圆点支持减少动态效果设置。
+
 ### 多设备监控里程碑
 
 - 通过 OpenTelemetry Collector 汇聚 Linux、Jetson 和树莓派指标，支持授权 Mac 通过 OTLP 上报，按设备生成 Grafana 看板。
@@ -12,6 +19,7 @@
 
 ### 升级注意事项
 
+- 首页依赖 Business Charts 7.3.0。升级前请按部署文档生成本地首页，设备清单变化后需重新生成。
 - 升级中心时同步部署 Collector 配置和 Prometheus 规则，Grafana 卡片依赖 Business Text。旧版 Jetson 采集器需同步更新才能显示网络读数。
 - Mac 上报需单独配置设备注册表、网关和仪表盘同步任务，详见 [macOS 接入说明](devices/macos/README.md)。
 

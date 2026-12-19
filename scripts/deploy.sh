@@ -17,6 +17,11 @@ set -- prometheus/targets/hosts*.local.yml
 if [ ! -f "$1" ]; then
   cp devices/linux/targets.yml.example prometheus/targets/hosts.local.yml
 fi
+if [ -n "${INFRA_MAC_REGISTRY:-}" ]; then
+  python3 scripts/render-home.py --registry "$INFRA_MAC_REGISTRY"
+else
+  python3 scripts/render-home.py
+fi
 docker compose config --quiet
 ./scripts/check.sh --promtool
 docker compose up -d --force-recreate

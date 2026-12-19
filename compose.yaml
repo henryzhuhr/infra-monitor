@@ -30,14 +30,14 @@ services:
     ports: ["127.0.0.1:3000:3000"]
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
-      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/home/overview.json
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/home/overview.local.json
       GF_USERS_ALLOW_SIGN_UP: "false"
-      GF_PLUGINS_PREINSTALL_SYNC: marcusolsson-dynamictext-panel@6.3.1
+      GF_PLUGINS_PREINSTALL_SYNC: marcusolsson-dynamictext-panel@6.3.1,volkovlabs-echarts-panel@7.3.0
       GF_FEATURE_TOGGLES_ENABLE: dashboardNewLayouts
     volumes:
       - grafana-data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
-      - ./grafana/dashboards/overview.json:/etc/grafana/dashboards/home/overview.json:ro
+      - ./grafana/dashboards/home:/etc/grafana/dashboards/home:ro
       - ./grafana/dashboards/network:/etc/grafana/dashboards/network:ro
       - ./grafana/dashboards/services:/etc/grafana/dashboards/services:ro
       - ./grafana/dashboards/devices/overview.json:/etc/grafana/dashboards/devices/overview.json:ro

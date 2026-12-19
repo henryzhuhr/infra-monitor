@@ -127,3 +127,9 @@ Prometheus 的 `/api/v1/write`，因此中心 Prometheus 需启用
 `--web.enable-remote-write-receiver`。这条管道保留 OTLP 样本时间戳；不要将
 remote-write 接口或 Collector 接收端口直接暴露到公网。其他快照指标仍由
 Prometheus 抓取 Collector 的内部 exporter。
+
+### 0.2.0 首页迁移
+
+备份 Grafana 数据卷和旧首页后，用 `uv run --locked --no-dev ./scripts/deploy.sh` 部署。Compose 挂载 home 目录，首次升级需要重建 Grafana 容器。安装 Business Charts 7.3.0 和 Business Text 6.3.1 需要访问插件源。首页 UID 仍为 infra-overview。
+
+直接运行 Compose 前及设备清单变更后，执行 `uv run --locked --no-dev scripts/render-home.py`。有 Mac 时追加 `--registry /path/to/devices.json`，部署脚本也可通过环境变量 INFRA_MAC_REGISTRY 指定此文件。动态注册环境可在清单同步后定时执行同一命令。生成文件含私有设备标识，禁止提交。回退时恢复上一版 Compose 和首页文件并重建 Grafana。

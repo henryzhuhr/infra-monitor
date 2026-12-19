@@ -21,15 +21,22 @@ def get(path):
         return json.load(response)
 
 
-def check():
-    if get('api/health')['database'] != 'ok':
-        return 'Grafana database is not ready'
+def dashboard_uids():
     expected = set()
     for folder in [root / 'grafana/dashboards', root / 'devices/linux', root / 'devices/jetson',
                    root / 'devices/macos']:
         for f in folder.rglob('*.json'):
+            if f.name in {"summary-fields.json", "thresholds.json"}:
+                continue
             d = json.loads(f.read_text())
             expected.add(d.get('uid') or d['metadata']['name'])
+    return expected
+
+
+def check():
+    if get('api/health')['database'] != 'ok':
+        return 'Grafana database is not ready'
+    expected = dashboard_uids()
     missing = expected - {d['uid'] for d in get('api/search?type=dash-db')}
     if missing:
         return 'Missing dashboards: ' + ', '.join(sorted(missing))

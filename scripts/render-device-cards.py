@@ -99,7 +99,7 @@ def markup(kind, title, link):
 
 
 def registrations(targets, registry):
-    for mac in json.loads(registry.read_text()).values():
+    for mac in (json.loads(registry.read_text()).values() if registry else ()):
         ident = mac['id']
         if not re.fullmatch('[a-zA-Z0-9_-]{1,64}', ident):
             raise ValueError('Invalid registration')
