@@ -15,7 +15,7 @@ FILES = {
     'hosts.local.yml': TARGETS / 'hosts.local.yml',
     'network.local.yml': TARGETS / 'network.local.yml',
     'network-presets.local.yml': TARGETS / 'network-presets.local.yml',
-    'topology.local.json': Path('grafana/dashboards/network/topology.local.json'),
+    'topology.local.json': Path('grafana/dashboards/network/overview.local.json'),
     'compose.override.yaml': Path('compose.override.yaml'),
 }
 BACKUPS = Path('local/backups')
@@ -116,6 +116,9 @@ def deployment_files(action, stage, backup_id):
                 sys.exit('[ERROR] A different Compose override exists. Merge the files first')
     else:
         sys.exit('[ERROR] Unknown action')
+    topology = files.get('topology.local.json')
+    if topology and json.loads(topology).get('uid') != 'network-overview':
+        sys.exit('[ERROR] Regenerate the network overview from private configuration before deploying')
     return files
 
 

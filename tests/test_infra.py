@@ -22,7 +22,9 @@ class PrivateConfiguration(unittest.TestCase):
     def test_topology_and_multiple_hosts(self):
         out = subprocess.check_output(['ruby', ROOT / 'scripts/render-topology.rb', self.src])
         data = json.loads(out)
-        self.assertEqual(data['uid'], 'network-topology')
+        self.assertEqual(data['uid'], 'network-overview')
+        self.assertEqual(data['panels'][4]['type'], 'volkovlabs-echarts-panel')
+        self.assertIn('var-dns=', data['panels'][4]['options']['getOption'])
         self.assertIn(b'192.0.2.20%3A9100', out)
         self.assertIn(b'node%3A9100', out)
 

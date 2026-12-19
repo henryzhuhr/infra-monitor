@@ -15,7 +15,7 @@
 | --- | --- |
 | 是主机离线还是外网异常？ | 打开网络故障复盘，比较 LAN、ICMP、DNS 和 HTTPS 的失败时间 |
 | 哪个设备接近资源上限？ | 在设备总览对比 CPU、GPU、内存、磁盘和最高温度 |
-| 想看某台设备的详情？ | 从 Canvas 网络拓扑点击节点，保留当前时间范围 |
+| 想看某台设备的详情？ | 从网络总览的动态拓扑点击节点，保留当前时间范围 |
 | 换机器如何恢复？ | 备份独立配置目录和数据卷，再按部署指南还原 |
 
 监控中心使用 Docker Compose 运行 Grafana、Prometheus、Blackbox Exporter 和 Node Exporter。默认保留最多 30 天或 5 GB 的指标，先达到的限制生效。
@@ -55,6 +55,7 @@ uv run --locked --no-dev ./scripts/deploy.sh
 | [Raspberry Pi 4B](devices/raspberry-pi-4b/README.md) | 可选的温度、电压、时钟和供电监测 |
 | [Jetson Orin Nano](devices/jetson/README.md) | 轻量采集风扇、芯片温度、功耗和资源压力 |
 | [网络探测](prometheus/targets/network.yml.example) | 示例地址仅用于说明，复制后替换为获授权的目标 |
+| [家庭出口质量对比](scripts/egress/README.md) | 可选。导入 Clash / Mihomo YAML 中的一个 Hysteria2 节点，在 Grafana 对比直连和代理的历史表现 |
 
 [架构与采样](docs/architecture.md) · [Grafana 目录规划](docs/architecture.md#grafana-目录规划) · [部署与更新](docs/deployment.md) · [故障复盘](docs/troubleshooting.md)
 
@@ -87,7 +88,7 @@ uv run --locked scripts/infra.py --help
 
 | 项目 | 在 infra-monitor 中的用途 |
 | --- | --- |
-| [Grafana](https://github.com/grafana/grafana) | 展示仪表盘和 Canvas 网络拓扑 |
+| [Grafana](https://github.com/grafana/grafana) | 展示仪表盘和动态网络拓扑 |
 | [Prometheus](https://github.com/prometheus/prometheus) | 采集、存储和查询时序指标，计算监控规则 |
 | [Node Exporter](https://github.com/prometheus/node_exporter) | 提供 Linux 主机指标，通过 textfile 采集器读取自定义指标 |
 | [Blackbox Exporter](https://github.com/prometheus/blackbox_exporter) | 执行 ICMP、DNS、TCP 和 HTTP(S) 探测 |

@@ -1,6 +1,6 @@
 {
   "uid": "home-monitor",
-  "title": "网络质量",
+  "title": "02 · 网络质量",
   "schemaVersion": 39,
   "timezone": "browser",
   "refresh": "30s",
@@ -10,7 +10,318 @@
   },
   "panels": [
     {
-      "id": 1020,
+      "id": 801,
+      "type": "row",
+      "title": "家庭出口 · 直连与新加坡主节点",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 802,
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 24,
+        "h": 5
+      },
+      "type": "volkovlabs-echarts-panel",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * avg(egress_success{route=\"DIRECT\"} and (egress_valid_until_seconds > time()))",
+          "instant": true,
+          "range": false,
+          "legendFormat": "直连 · 可用率"
+        },
+        {
+          "refId": "B",
+          "expr": "avg(egress_duration_seconds{route=\"DIRECT\"} and (egress_success == 1) and (egress_valid_until_seconds > time()))",
+          "instant": true,
+          "range": false,
+          "legendFormat": "直连 · 平均耗时"
+        },
+        {
+          "refId": "C",
+          "expr": "100 * avg(egress_success{route=\"SG\"} and (egress_valid_until_seconds > time()))",
+          "instant": true,
+          "range": false,
+          "legendFormat": "SG · 可用率"
+        },
+        {
+          "refId": "D",
+          "expr": "avg(egress_duration_seconds{route=\"SG\"} and (egress_success == 1) and (egress_valid_until_seconds > time()))",
+          "instant": true,
+          "range": false,
+          "legendFormat": "SG · 平均耗时"
+        }
+      ],
+      "options": {
+        "editorMode": "code",
+        "getOption": "const readings = new Map(context.panel.data.series.map(frame => [\n  frame.refId, frame.fields.find(f => f.type === 'number')?.values.at(-1)\n]));\nconst labels = ['直连 · 可用率','直连 · 平均耗时','SG · 可用率','SG · 平均耗时'];\nfunction draw(_, api) {\n  const w = api.getWidth(), h = api.getHeight();\n  const cols = w < 660 ? 2 : 4;\n  const gap = w < 340 ? 6 : 10;\n  const width = (w - gap*(cols-1))/cols, height = (h - gap*(4/cols-1))/(4/cols);\n  const children = [];\n  labels.forEach((label,i)=>{\n    const x = i%cols*(width+gap), y = Math.floor(i/cols)*(height+gap);\n    const v = readings.get('ABCD'[i]);\n    const valid = Number.isFinite(v);\n    const value = !valid ? '—' : !(i%2) ? Number(v.toFixed(1))+'%' :\n      v < 1 ? Math.round(v*1000)+' ms' : Number(v.toFixed(2))+' s';\n    const size = Math.floor(Math.min(48,height*.41,(width-10)/Math.max(3.1,value.length*.61)));\n    const color = i<2 ? '#5794F2' : '#56C589';\n    children.push({type:'rect',shape:{x:x+1,y:y+1,width:width-2,height:height-2,r:7},\n      style:{fill:'#191b1f',stroke:'#30343a'}});\n    for (const [text,cy,font,fill] of [\n      [label,.235,Math.min(15,Math.floor((width-6)/7.5),height*.19),'#ced2de'],\n      [value,.64,size,valid?color:'#8995a5']\n    ]) children.push({type:'text',style:{x:x+width/2,y:y+height*cy,text,align:'center',\n      verticalAlign:'middle',font:'600 '+font+'px sans-serif',fill}});\n  });\n  return {type:'group',children};\n}\nreturn {animation:false,series:[{type:'custom',coordinateSystem:'none',data:[0],renderItem:draw}]};\n"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "description": "每个站点按最近一次有效探测计算。可用率为返回 2xx 或 3xx 的占比，平均耗时仅含成功响应。",
+      "transparent": true
+    },
+    {
+      "id": 806,
+      "title": "出口质量矩阵 · 点击查看历史",
+      "type": "volkovlabs-echarts-panel",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 24,
+        "h": 38
+      },
+      "description": "每条色带从左到右显示最近 24 小时（绝对时间范围以所选结束时间为准），每格取一小时内最差状态。灰色为无采样。绿色为正常，黄色为耗时 ≥ 1.5 秒。橙色表示 4xx，红色表示连接失败、超时或服务端错误。推荐仅比较本次 2xx / 3xx 响应耗时，不自动切换。小屏简化成功状态码。",
+      "options": {
+        "editorMode": "code",
+        "getOption": "const chart=context.panel.chart;\nchart.off('click');\nchart.on('click', p=>{\n  if(!p.info)return;\n  const src=new URLSearchParams(location.search);\n  const params=new URLSearchParams({'var-service':p.info,from:src.get('from')||'now-24h',to:src.get('to')||'now'});\n  for(const k of ['orgId','timezone'])if(src.has(k))params.set(k,src.get(k));\n  window.location.assign('/d/wan-review/_?'+params);\n});\nconst sites = new Map();\nfor (const frame of context.panel.data.series) {\n  for (const field of frame.fields) {\n    const l = field.labels;\n    if (field.type !== 'number' || !l?.service) continue;\n    if (!sites.has(l.service)) sites.set(l.service,{...l,DIRECT:{},SG:{}});\n    const entry=sites.get(l.service)[l.route];\n    if(!entry)continue;\n    if(frame.refId!=='D'){entry[frame.refId]=field.values.at(-1);continue;}\n    const history=entry.history=Array(24).fill(-1);\n    const ts=frame.fields.find(f=>f.type==='time').values;\n    const end=+context.panel.data.timeRange.to;\n    field.values.forEach((v,i)=>{\n      const k=23-Math.floor((end-ts[i])/3600000);\n      if(k>=0&&k<24&&Number.isFinite(v))history[k]=Math.max(history[k],v);\n    });\n  }\n}\n// Group by provider without changing metric labels or historical series.\nconst groups = new Map([['Apple',[]],['Google',[]],['微软',[]]]);\nfor (const site of [...sites.values()].sort((a,b)=>a.position-b.position)) {\n  let group = site.category;\n  if (['Google','Google Search','Google Cloud','Gemini','YouTube'].includes(site.service)) group='Google';\n  if (['Azure','Bing'].includes(site.service)) group='微软';\n  if (!groups.has(group)) groups.set(group,[]);\n  groups.get(group).push(site);\n}\nconst rows=[];\nfor (const [header,items] of groups) {\n  if (!items.length) continue;\n  const periods = [...new Set(items.map(site=>site.interval/60))].sort((a,b)=>a-b);\n  rows.push({header,minutes:periods.join('/')}, ...items);\n}\nconst muted='#99a9bf', green='#50d5a5', blue='#72acff';\nfunction reading(item,small){\n  const {A:code,B:seconds,C:timeout}=item;\n  if(!Number.isFinite(code)||!Number.isFinite(seconds)) return ['—',muted];\n  if(!code) return [timeout?'超时':'连接失败','#ff6679'];\n  if(code>=400||code<200) return [small?String(code):'HTTP '+code,code<500?'#ff9d50':'#ff6679'];\n  const text=seconds>=1?seconds.toFixed(2)+'s':Math.round(seconds*1000)+'ms';\n  return [small?text:text+'  ·  '+code,seconds>=1.5?'#f8ce60':green,seconds];\n}\nfunction draw(params,api){\n  const w=api.getWidth(), h=api.getHeight(), small=w<560;\n  const step=h/(rows.length+1), children=[];\n  const x=[4,w*.465,w*.70,w*.915], widths=[w*.34-5,w*.23,w*.22,w*.16];\n  const font=w<240?10:w<360?11:13;\n  function text(i,y,value,color,bold=false){\n    children.push({type:'text',silent:true,style:{x:x[i],y,text:value,fill:color,width:widths[i],\n      overflow:'truncate',align:i?'center':'left',verticalAlign:'middle',font:(bold?'600 ':'400 ')+font+'px sans-serif'}});\n  }\n  const band=(y,fill)=>children.push({type:'rect',silent:true,shape:{x:0,y:y-step/2+1,width:w,height:step-2,r:5},style:{fill}});\n  const k=params.dataIndex-1;\n  if(k<0){\n    if(!rows.length) text(0,h/2,'暂无数据',muted);\n    ['服务 ↗','直连',small?'SG':'新加坡主节点','推荐'].forEach((s,i)=>text(i,step/2,s,muted,true));\n    return {type:'group',silent:true,children};\n  }\n  const row=rows[k];\n  const center=(k+1.5)*step, y=row.header?center:center-5;\n  if(row.header){\n    band(y,'#29476966');\n    text(0,y,row.header,blue,true);\n    text(1,y,small?row.minutes+' 分':'每 '+row.minutes+' 分钟',muted);\n    return {type:'group',silent:true,children};\n  }\n  children.push({type:'rect',info:row.service,cursor:'pointer',shape:{x:0,y:center-step/2,width:w,height:step},style:{fill:k%2?'#839bc30e':'rgba(0,0,0,0.001)'},emphasis:{style:{fill:'#4775a333'}}});\n  for(const [j,entry] of [row.DIRECT,row.SG].entries()){\n    const size=Math.min(6,w*.215/24);\n    (entry.history||Array(24).fill(-1)).forEach((v,i)=>children.push({type:'rect',silent:true,\n      shape:{x:x[j+1]+(i-12)*size,y:center+7,width:size*.93,height:5},\n      style:{fill:['#424d5d',green,'#f8ce60','#ff9d50','#ff6679'][v+1]}}));\n  }\n  const short={'Google Cloud':'GCP','Google Search':'Google 搜索'};\n  text(0,y,w<340?(short[row.service]||row.service):row.service,'#e0e8f2',true);\n  const a=reading(row.DIRECT,small), b=reading(row.SG,small);\n  text(1,y,a[0],a[1]); text(2,y,b[0],b[1]);\n  const direct=a[2]??Infinity, sg=b[2]??Infinity;\n  const best=direct===sg?'—':direct<sg?'直连':'SG';\n  text(3,y,best,best==='直连'?blue:best==='SG'?green:muted,true);\n  return {type:'group',children};\n}\nreturn {animation:false,series:[{type:'custom',coordinateSystem:'none',data:Array.from({length:rows.length+1},(_,i)=>i),renderItem:draw}]};\n"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "egress_http_status and (egress_valid_until_seconds > time())",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "expr": "egress_duration_seconds and (egress_valid_until_seconds > time())",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "expr": "egress_timeout and (egress_valid_until_seconds > time())",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "expr": "(((egress_duration_seconds >= bool 1.5) or egress_http_status) * (egress_success == 1) or (2 + (egress_http_status >= bool 500)) * (egress_http_status >= bool 400 == 1) or (3 + 0 * (egress_http_status == 0))) and (egress_valid_until_seconds > time())",
+          "instant": false,
+          "range": true,
+          "interval": "1m"
+        }
+      ],
+      "timeFrom": "24h",
+      "hideTimeOverride": true,
+      "maxDataPoints": 1500
+    },
+    {
+      "id": 808,
+      "title": "HTTPS 总耗时 · 成功请求",
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 12,
+        "h": 8
+      },
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "avg(egress_duration_seconds{route=\"DIRECT\"} and (egress_success == 1) and (egress_valid_until_seconds > time()))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "直连"
+        },
+        {
+          "refId": "B",
+          "expr": "avg(egress_duration_seconds{route=\"SG\"} and (egress_success == 1) and (egress_valid_until_seconds > time()))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "新加坡"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "暂无数据",
+          "unit": "s",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "showPoints": "auto",
+            "fillOpacity": 8
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "直连"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "新加坡"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56C589"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 809,
+      "title": "连接与 TLS · 成功请求",
+      "gridPos": {
+        "x": 12,
+        "y": 44,
+        "w": 12,
+        "h": 8
+      },
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "avg(egress_connect_seconds{route=\"DIRECT\"} and (egress_success == 1) and (egress_valid_until_seconds > time()))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "直连"
+        },
+        {
+          "refId": "B",
+          "expr": "avg(egress_connect_seconds{route=\"SG\"} and (egress_success == 1) and (egress_valid_until_seconds > time()))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "新加坡"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "暂无数据",
+          "unit": "s",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "showPoints": "auto",
+            "fillOpacity": 8
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "直连"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "新加坡"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56C589"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "row",
+      "title": "局域网与 ICMP · Ping 目标",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 52,
+        "w": 24,
+        "h": 1
+      },
+      "id": 101
+    },
+    {
+      "id": 102,
       "title": "已配置目标",
       "type": "stat",
       "datasource": {
@@ -50,13 +361,13 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 0,
+        "y": 53,
         "w": 6,
         "h": 4
       }
     },
     {
-      "id": 1021,
+      "id": 103,
       "title": "当前探测失败",
       "type": "stat",
       "datasource": {
@@ -108,13 +419,13 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 0,
+        "y": 53,
         "w": 6,
         "h": 4
       }
     },
     {
-      "id": 1022,
+      "id": 104,
       "title": "成功率 · 5 分钟",
       "type": "stat",
       "datasource": {
@@ -154,13 +465,13 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 0,
+        "y": 53,
         "w": 6,
         "h": 4
       }
     },
     {
-      "id": 1023,
+      "id": 105,
       "title": "平均探测耗时",
       "type": "stat",
       "datasource": {
@@ -200,215 +511,13 @@
       },
       "gridPos": {
         "x": 18,
-        "y": 0,
+        "y": 53,
         "w": 6,
         "h": 4
       }
     },
     {
-      "type": "row",
-      "title": "可用性",
-      "collapsed": false,
-      "panels": [],
-      "id": 504,
-      "gridPos": {
-        "x": 0,
-        "y": 4,
-        "w": 24,
-        "h": 1
-      }
-    },
-    {
-      "id": 1029,
-      "title": "探测状态 · 1 成功",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "home-prom"
-      },
-      "targets": [
-        {
-          "expr": "probe_success{job=\"network\",instance=~\"$target\",module=~\"ping\"}",
-          "refId": "A",
-          "legendFormat": "{{instance}}",
-          "instant": false,
-          "range": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "noValue": "暂无数据"
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": [
-            "lastNotNull"
-          ]
-        }
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 5,
-        "w": 12,
-        "h": 8
-      }
-    },
-    {
-      "id": 1030,
-      "title": "采集状态 · 1 正常",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "home-prom"
-      },
-      "targets": [
-        {
-          "expr": "up{job=\"network\",instance=~\"$target\",module=~\"ping\"}",
-          "refId": "A",
-          "legendFormat": "{{instance}}",
-          "instant": false,
-          "range": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "noValue": "暂无数据"
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": [
-            "lastNotNull"
-          ]
-        }
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 5,
-        "w": 12,
-        "h": 8
-      }
-    },
-    {
-      "type": "row",
-      "title": "趋势与故障复盘",
-      "collapsed": false,
-      "panels": [],
-      "id": 513,
-      "gridPos": {
-        "x": 0,
-        "y": 13,
-        "w": 24,
-        "h": 1
-      }
-    },
-    {
-      "id": 1034,
-      "title": "探测耗时",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "home-prom"
-      },
-      "targets": [
-        {
-          "expr": "probe_duration_seconds{job=\"network\",instance=~\"$target\",module=~\"ping\"}",
-          "refId": "A",
-          "legendFormat": "{{instance}}",
-          "instant": false,
-          "range": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "noValue": "暂无数据"
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": [
-            "lastNotNull"
-          ]
-        }
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 14,
-        "w": 12,
-        "h": 8
-      }
-    },
-    {
-      "id": 1035,
-      "title": "失败样本数 · 5 分钟",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "home-prom"
-      },
-      "targets": [
-        {
-          "expr": "count_over_time(probe_success{job=\"network\",instance=~\"$target\",module=~\"ping\"}[5m]) - sum_over_time(probe_success{job=\"network\",instance=~\"$target\",module=~\"ping\"}[5m])",
-          "refId": "A",
-          "legendFormat": "{{instance}}",
-          "instant": false,
-          "range": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "noValue": "暂无数据"
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": [
-            "lastNotNull"
-          ]
-        }
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 14,
-        "w": 12,
-        "h": 8
-      }
-    },
-    {
-      "id": 1038,
+      "id": 106,
       "title": "往返延迟",
       "type": "timeseries",
       "datasource": {
@@ -446,13 +555,13 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 22,
+        "y": 57,
         "w": 12,
         "h": 8
       }
     },
     {
-      "id": 1039,
+      "id": 107,
       "title": "探测失败率 · 含超时",
       "type": "timeseries",
       "datasource": {
@@ -490,49 +599,2470 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 22,
+        "y": 57,
         "w": 12,
         "h": 8
       }
+    },
+    {
+      "type": "row",
+      "title": "ICMP · 采集与失败样本",
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 109,
+          "title": "探测状态 · 1 成功",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "probe_success{job=\"network\",instance=~\"$target\",module=~\"ping\"}",
+              "refId": "A",
+              "legendFormat": "{{instance}}",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "暂无数据"
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 66,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "id": 110,
+          "title": "采集状态 · 1 正常",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "up{job=\"network\",instance=~\"$target\",module=~\"ping\"}",
+              "refId": "A",
+              "legendFormat": "{{instance}}",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "暂无数据"
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 66,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "id": 111,
+          "title": "探测耗时",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "probe_duration_seconds{job=\"network\",instance=~\"$target\",module=~\"ping\"}",
+              "refId": "A",
+              "legendFormat": "{{instance}}",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "暂无数据"
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 74,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "id": 112,
+          "title": "失败样本数 · 5 分钟",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "count_over_time(probe_success{job=\"network\",instance=~\"$target\",module=~\"ping\"}[5m]) - sum_over_time(probe_success{job=\"network\",instance=~\"$target\",module=~\"ping\"}[5m])",
+              "refId": "A",
+              "legendFormat": "{{instance}}",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "暂无数据"
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 74,
+            "w": 12,
+            "h": 8
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 65,
+        "w": 24,
+        "h": 1
+      },
+      "id": 108
+    },
+    {
+      "type": "row",
+      "title": "宽带与运营商 · 网关和上游跳点",
+      "collapsed": true,
+      "panels": [
+        {
+          "type": "stat",
+          "title": "网关 · 5 分钟",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "100 * avg(avg_over_time(probe_success{job=\"network\",scope=\"lan\"}[5m]))",
+              "legendFormat": "网关 · 5 分钟",
+              "refId": "A",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "options": {
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "暂无样本",
+              "decimals": 1,
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "value": null,
+                    "color": "red"
+                  },
+                  {
+                    "value": 95,
+                    "color": "orange"
+                  },
+                  {
+                    "value": 99,
+                    "color": "green"
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "id": 114,
+          "gridPos": {
+            "x": 0,
+            "y": 67,
+            "w": 6,
+            "h": 4
+          }
+        },
+        {
+          "type": "stat",
+          "title": "公网 Ping · 5 分钟",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "100 * avg(avg_over_time(probe_success{job=\"network\",scope=\"internet\"}[5m]))",
+              "legendFormat": "公网 Ping · 5 分钟",
+              "refId": "A",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "options": {
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "暂无样本",
+              "decimals": 1,
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "value": null,
+                    "color": "red"
+                  },
+                  {
+                    "value": 95,
+                    "color": "orange"
+                  },
+                  {
+                    "value": 99,
+                    "color": "green"
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "id": 115,
+          "gridPos": {
+            "x": 6,
+            "y": 67,
+            "w": 6,
+            "h": 4
+          }
+        },
+        {
+          "type": "stat",
+          "title": "上游采样年龄",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "time()-max(wan_hop_timestamp_seconds)",
+              "legendFormat": "上游采样年龄",
+              "refId": "A",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "options": {
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "暂无样本",
+              "decimals": 0,
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "value": null,
+                    "color": "green"
+                  },
+                  {
+                    "value": 125,
+                    "color": "orange"
+                  },
+                  {
+                    "value": 180,
+                    "color": "red"
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "id": 116,
+          "gridPos": {
+            "x": 12,
+            "y": 67,
+            "w": 6,
+            "h": 4
+          }
+        },
+        {
+          "type": "stat",
+          "title": "最近响应路径数 · 第 2 跳",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "sum(wan_hop_reply{hop=\"2\"})",
+              "legendFormat": "最近响应路径数 · 第 2 跳",
+              "refId": "A",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "options": {
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "暂无样本",
+              "decimals": 0,
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "blue"
+              }
+            },
+            "overrides": []
+          },
+          "id": 117,
+          "gridPos": {
+            "x": 18,
+            "y": 67,
+            "w": 6,
+            "h": 4
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "局域网网关 · 往返延迟",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "1000 * probe_icmp_duration_seconds{scope=\"lan\",phase=\"rtt\"}",
+              "legendFormat": "{{instance}}",
+              "refId": "A",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "noValue": "暂无样本",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "id": 118,
+          "gridPos": {
+            "x": 0,
+            "y": 71,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "公网终点 · 往返延迟",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "1000 * probe_icmp_duration_seconds{job=\"network\",scope=\"internet\",phase=\"rtt\"} and on(instance) (probe_success{scope=\"internet\"} == 1)",
+              "legendFormat": "{{instance}}",
+              "refId": "A",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "noValue": "暂无样本",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "id": 119,
+          "gridPos": {
+            "x": 12,
+            "y": 71,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "第 2 跳 · 响应地址与往返延迟",
+          "description": "地址变化时生成新曲线。跳点并不代表已确认的光猫或运营商设备。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "1000 * wan_hop_rtt_seconds{hop=\"2\"}",
+              "legendFormat": "{{target}} → {{address}}",
+              "refId": "A",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "noValue": "暂无样本",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "id": 120,
+          "gridPos": {
+            "x": 0,
+            "y": 79,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "第 2 跳 · TTL 超时响应",
+          "description": "中途节点可能限速或忽略探测，不参与断网判定。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "wan_hop_reply{hop=\"2\"}",
+              "legendFormat": "{{target}}",
+              "refId": "A",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "暂无样本",
+              "decimals": 0,
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "未响应",
+                      "color": "gray",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "响应",
+                      "color": "green",
+                      "index": 1
+                    }
+                  }
+                }
+              ],
+              "custom": {
+                "lineInterpolation": "stepAfter",
+                "fillOpacity": 32,
+                "lineWidth": 2,
+                "spanNulls": false
+              },
+              "min": 0,
+              "max": 1
+            },
+            "overrides": []
+          },
+          "id": 121,
+          "gridPos": {
+            "x": 12,
+            "y": 79,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "第 3 跳 · 响应地址与往返延迟",
+          "description": "地址变化时生成新曲线。跳点并不代表已确认的光猫或运营商设备。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "1000 * wan_hop_rtt_seconds{hop=\"3\"}",
+              "legendFormat": "{{target}} → {{address}}",
+              "refId": "A",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "noValue": "暂无样本",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "id": 122,
+          "gridPos": {
+            "x": 0,
+            "y": 87,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "第 3 跳 · TTL 超时响应",
+          "description": "中途节点可能限速或忽略探测，不参与断网判定。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "wan_hop_reply{hop=\"3\"}",
+              "legendFormat": "{{target}}",
+              "refId": "A",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "暂无样本",
+              "decimals": 0,
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "未响应",
+                      "color": "gray",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "响应",
+                      "color": "green",
+                      "index": 1
+                    }
+                  }
+                }
+              ],
+              "custom": {
+                "lineInterpolation": "stepAfter",
+                "fillOpacity": 32,
+                "lineWidth": 2,
+                "spanNulls": false
+              },
+              "min": 0,
+              "max": 1
+            },
+            "overrides": []
+          },
+          "id": 123,
+          "gridPos": {
+            "x": 12,
+            "y": 87,
+            "w": 12,
+            "h": 8
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 66,
+        "w": 24,
+        "h": 1
+      },
+      "id": 113
+    },
+    {
+      "type": "row",
+      "title": "公网连通性",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 67,
+        "w": 24,
+        "h": 1
+      },
+      "id": 124
+    },
+    {
+      "type": "stat",
+      "title": "公网 Ping · 5 分钟",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "100 * avg(avg_over_time(probe_success{job=\"network\",scope=\"internet\"}[5m]))",
+          "legendFormat": "公网 Ping · 5 分钟",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "暂无样本",
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "red"
+              },
+              {
+                "value": 95,
+                "color": "orange"
+              },
+              {
+                "value": 99,
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "id": 125,
+      "gridPos": {
+        "x": 0,
+        "y": 68,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "公共 DNS · 5 分钟",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "100 * avg(avg_over_time(probe_success{job=\"network\",scope=\"public_dns\"}[5m]))",
+          "legendFormat": "公共 DNS · 5 分钟",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "暂无样本",
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "red"
+              },
+              {
+                "value": 95,
+                "color": "orange"
+              },
+              {
+                "value": 99,
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "id": 126,
+      "gridPos": {
+        "x": 6,
+        "y": 68,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "国内 HTTPS · 5 分钟",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "100 * avg(avg_over_time(probe_success{job=\"network\",scope=\"domestic\"}[5m]))",
+          "legendFormat": "国内 HTTPS · 5 分钟",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "暂无样本",
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "red"
+              },
+              {
+                "value": 95,
+                "color": "orange"
+              },
+              {
+                "value": 99,
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "id": 127,
+      "gridPos": {
+        "x": 12,
+        "y": 68,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "海外 HTTPS · 5 分钟",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "100 * avg(avg_over_time(probe_success{job=\"network\",scope=\"overseas\"}[5m]))",
+          "legendFormat": "海外 HTTPS · 5 分钟",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "暂无样本",
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "red"
+              },
+              {
+                "value": 95,
+                "color": "orange"
+              },
+              {
+                "value": 99,
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "id": 128,
+      "gridPos": {
+        "x": 18,
+        "y": 68,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "公网往返延迟",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "1000 * probe_icmp_duration_seconds{job=\"network\",scope=\"internet\",phase=\"rtt\"} and on(instance) (probe_success{scope=\"internet\"} == 1)",
+          "legendFormat": "{{instance}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "暂无样本",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "id": 129,
+      "gridPos": {
+        "x": 0,
+        "y": 72,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "探测失败率 · 5 分钟",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "100 * (1-avg_over_time(probe_success{scope=\"internet\"}[5m]))",
+          "legendFormat": "{{instance}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "暂无样本",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "id": 130,
+      "gridPos": {
+        "x": 12,
+        "y": 72,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "往返延迟波动 · 5 分钟标准差",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "1000 * stddev_over_time((probe_icmp_duration_seconds{job=\"network\",scope=\"internet\",phase=\"rtt\"} and on(instance) (probe_success{scope=\"internet\"} == 1))[5m:15s])",
+          "legendFormat": "{{instance}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "暂无样本",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "id": 131,
+      "gridPos": {
+        "x": 0,
+        "y": 80,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "公共 DNS 查询总耗时",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "1000 * probe_duration_seconds{scope=\"public_dns\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "暂无样本",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "id": 132,
+      "gridPos": {
+        "x": 12,
+        "y": 80,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "row",
+      "title": "DNS 解析",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 88,
+        "w": 24,
+        "h": 1
+      },
+      "id": 133
+    },
+    {
+      "id": 134,
+      "title": "已配置目标",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "count(up{job=\"network\",instance=~\"$dns\",module=~\"dns\"}) or vector(0)",
+          "refId": "A",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "暂无数据",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 89,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "id": 135,
+      "title": "当前探测失败",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "sum(1 - probe_success{job=\"network\",instance=~\"$dns\",module=~\"dns\"})",
+          "refId": "A",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "暂无数据",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 1,
+                "color": "red"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 89,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "id": 136,
+      "title": "成功率 · 5 分钟",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "avg(avg_over_time(probe_success{job=\"network\",instance=~\"$dns\",module=~\"dns\"}[5m])) * 100",
+          "refId": "A",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "暂无数据",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 89,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "id": 137,
+      "title": "平均探测耗时",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "avg(probe_duration_seconds{job=\"network\",instance=~\"$dns\",module=~\"dns\"})",
+          "refId": "A",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "暂无数据",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 89,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "id": 138,
+      "title": "探测耗时",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "probe_duration_seconds{job=\"network\",instance=~\"$dns\",module=~\"dns\"}",
+          "refId": "A",
+          "legendFormat": "{{instance}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "暂无数据"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 93,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 139,
+      "title": "解析阶段",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "probe_dns_duration_seconds{job=\"network\",instance=~\"$dns\",module=~\"dns\"}",
+          "refId": "A",
+          "legendFormat": "{{instance}} · {{phase}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "暂无数据"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 93,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "row",
+      "title": "DNS · 采集与应答",
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 141,
+          "title": "探测状态 · 1 成功",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "probe_success{job=\"network\",instance=~\"$dns\",module=~\"dns\"}",
+              "refId": "A",
+              "legendFormat": "{{instance}}",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "暂无数据"
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 102,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "id": 142,
+          "title": "采集状态 · 1 正常",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "up{job=\"network\",instance=~\"$dns\",module=~\"dns\"}",
+              "refId": "A",
+              "legendFormat": "{{instance}}",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "暂无数据"
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 102,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "id": 143,
+          "title": "失败样本数 · 5 分钟",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "count_over_time(probe_success{job=\"network\",instance=~\"$dns\",module=~\"dns\"}[5m]) - sum_over_time(probe_success{job=\"network\",instance=~\"$dns\",module=~\"dns\"}[5m])",
+              "refId": "A",
+              "legendFormat": "{{instance}}",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "暂无数据"
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 110,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "id": 144,
+          "title": "应答记录数",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "probe_dns_answer_rrs{job=\"network\",instance=~\"$dns\",module=~\"dns\"}",
+              "refId": "A",
+              "legendFormat": "{{instance}}",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "暂无数据"
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 110,
+            "w": 12,
+            "h": 8
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 101,
+        "w": 24,
+        "h": 1
+      },
+      "id": 140
+    },
+    {
+      "type": "row",
+      "title": "互联网服务",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 102,
+        "w": 24,
+        "h": 1
+      },
+      "id": 145
+    },
+    {
+      "type": "stat",
+      "title": "国内 · 5 分钟",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "100 * avg(avg_over_time(probe_success{job=\"network\",scope=\"domestic\"}[5m]))",
+          "legendFormat": "国内 · 5 分钟",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "暂无样本",
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "red"
+              },
+              {
+                "value": 95,
+                "color": "orange"
+              },
+              {
+                "value": 99,
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "id": 146,
+      "gridPos": {
+        "x": 0,
+        "y": 103,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "海外 · 5 分钟",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "100 * avg(avg_over_time(probe_success{job=\"network\",scope=\"overseas\"}[5m]))",
+          "legendFormat": "海外 · 5 分钟",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "暂无样本",
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "red"
+              },
+              {
+                "value": 95,
+                "color": "orange"
+              },
+              {
+                "value": 99,
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "id": 147,
+      "gridPos": {
+        "x": 6,
+        "y": 103,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "失败站点",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "sum(1-probe_success{module=\"wan_https\"})",
+          "legendFormat": "失败站点",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "暂无样本",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 1,
+                "color": "red"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "id": 148,
+      "gridPos": {
+        "x": 12,
+        "y": 103,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "采集失败",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "sum(1-up{module=\"wan_https\"})",
+          "legendFormat": "采集失败",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "暂无样本",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 1,
+                "color": "red"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "id": 149,
+      "gridPos": {
+        "x": 18,
+        "y": 103,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "国内站点 · 请求总耗时",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "1000 * probe_duration_seconds{scope=\"domestic\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "暂无样本",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "id": 150,
+      "gridPos": {
+        "x": 0,
+        "y": 107,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "海外站点 · 请求总耗时",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "1000 * probe_duration_seconds{scope=\"overseas\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "暂无样本",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "id": 151,
+      "gridPos": {
+        "x": 12,
+        "y": 107,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "国内 HTTPS 成功率 · 5 分钟",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "100 * avg_over_time(probe_success{scope=\"domestic\"}[5m])",
+          "legendFormat": "{{instance}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "暂无样本",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "id": 152,
+      "gridPos": {
+        "x": 0,
+        "y": 115,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "海外 HTTPS 成功率 · 5 分钟",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "targets": [
+        {
+          "expr": "100 * avg_over_time(probe_success{scope=\"overseas\"}[5m])",
+          "legendFormat": "{{instance}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "暂无样本",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "id": 153,
+      "gridPos": {
+        "x": 12,
+        "y": 115,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "row",
+      "title": "HTTPS · 连接阶段与证书",
+      "collapsed": true,
+      "panels": [
+        {
+          "type": "timeseries",
+          "title": "DNS 解析",
+          "description": "HTTPS HEAD 请求。多次跳转时，阶段耗时会累加。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "1000 * probe_http_duration_seconds{module=\"wan_https\",phase=\"resolve\"} and on(instance) (probe_success{module=\"wan_https\"} == 1)",
+              "legendFormat": "{{instance}}",
+              "refId": "A",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "noValue": "暂无样本",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "id": 155,
+          "gridPos": {
+            "x": 0,
+            "y": 124,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "TCP 连接",
+          "description": "HTTPS HEAD 请求。多次跳转时，阶段耗时会累加。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "1000 * probe_http_duration_seconds{module=\"wan_https\",phase=\"connect\"} and on(instance) (probe_success{module=\"wan_https\"} == 1)",
+              "legendFormat": "{{instance}}",
+              "refId": "A",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "noValue": "暂无样本",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "id": 156,
+          "gridPos": {
+            "x": 12,
+            "y": 124,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "TLS 握手",
+          "description": "HTTPS HEAD 请求。多次跳转时，阶段耗时会累加。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "1000 * probe_http_duration_seconds{module=\"wan_https\",phase=\"tls\"} and on(instance) (probe_success{module=\"wan_https\"} == 1)",
+              "legendFormat": "{{instance}}",
+              "refId": "A",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "noValue": "暂无样本",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "id": 157,
+          "gridPos": {
+            "x": 0,
+            "y": 132,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "请求发出后等待首字节",
+          "description": "HTTPS HEAD 请求。多次跳转时，阶段耗时会累加。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "1000 * probe_http_duration_seconds{module=\"wan_https\",phase=\"processing\"} and on(instance) (probe_success{module=\"wan_https\"} == 1)",
+              "legendFormat": "{{instance}}",
+              "refId": "A",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "noValue": "暂无样本",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "id": 158,
+          "gridPos": {
+            "x": 12,
+            "y": 132,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "HTTP 状态码 · 0 表示未收到响应",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "probe_http_status_code{module=\"wan_https\"}",
+              "legendFormat": "{{instance}}",
+              "refId": "A",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "暂无样本",
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "id": 159,
+          "gridPos": {
+            "x": 0,
+            "y": 140,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "证书剩余有效期",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "home-prom"
+          },
+          "targets": [
+            {
+              "expr": "(probe_ssl_earliest_cert_expiry{module=\"wan_https\"} - time()) / 86400",
+              "legendFormat": "{{instance}}",
+              "refId": "A",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "tooltip": {
+              "mode": "multi"
+            },
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "d",
+              "noValue": "暂无样本",
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "id": 160,
+          "gridPos": {
+            "x": 12,
+            "y": 140,
+            "w": 12,
+            "h": 8
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 123,
+        "w": 24,
+        "h": 1
+      },
+      "id": 154
     }
   ],
   "links": [
     {
       "type": "link",
-      "title": "基础设施总览",
-      "url": "/d/infra-overview",
+      "title": "01 · 网络总览",
+      "url": "/d/network-overview/_",
       "keepTime": true,
       "includeVars": false,
       "icon": "dashboard"
     },
     {
       "type": "link",
-      "title": "网络总览",
-      "url": "/d/network-overview",
-      "keepTime": true,
-      "includeVars": false,
-      "icon": "dashboard"
-    },
-    {
-      "type": "link",
-      "title": "服务总览",
-      "url": "/d/service-overview",
-      "keepTime": true,
-      "includeVars": false,
-      "icon": "dashboard"
-    },
-    {
-      "type": "link",
-      "title": "设备总览",
-      "url": "/d/device-overview",
-      "keepTime": true,
-      "includeVars": false,
-      "icon": "dashboard"
-    },
-    {
-      "type": "link",
-      "title": "DNS 解析",
-      "url": "/d/dns-detail",
+      "title": "03 · 故障复盘",
+      "url": "/d/wan-review/_",
       "keepTime": true,
       "includeVars": false,
       "icon": "dashboard"
@@ -542,13 +3072,31 @@
     "list": [
       {
         "name": "target",
-        "label": "探测目标",
+        "label": "Ping 目标",
         "type": "query",
         "datasource": {
           "type": "prometheus",
           "uid": "home-prom"
         },
         "query": "label_values(up{job=\"network\",module=~\"ping\"}, instance)",
+        "refresh": 1,
+        "multi": false,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "dns",
+        "label": "DNS 服务器",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "home-prom"
+        },
+        "query": "label_values(up{job=\"network\",module=~\"dns\"}, instance)",
         "refresh": 1,
         "multi": false,
         "includeAll": true,

@@ -5,6 +5,14 @@ if [ "$#" -gt 0 ]; then
 fi
 cd "$(dirname "$0")/.."
 ./scripts/network-presets.py --refresh
+network_dashboard=grafana/dashboards/network/overview.local.json
+if [ -f grafana/dashboards/network/topology.local.json ]; then
+  echo '[ERROR] Back up the standalone topology outside Grafana and regenerate the network overview. See docs/deployment.md.' >&2
+  exit 1
+fi
+if [ ! -f "$network_dashboard" ]; then
+  cp grafana/templates/network-overview.json "$network_dashboard"
+fi
 if [ ! -e .env ]; then
   (
     umask 077

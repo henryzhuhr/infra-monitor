@@ -160,27 +160,28 @@ def topology(devices):
 def main():
     template, targets, registry, output = map(Path, sys.argv[1:])
     dashboard = json.loads(template.read_text())
-    if template == output:
-        spec = dashboard["spec"]
-        if TOPOLOGY in spec["elements"]:
-            del spec["elements"][TOPOLOGY]
-            rows = spec["layout"]["spec"]["rows"]
-            for row in rows:
-                items = row['spec']['layout']['spec'].get('items', [])
-                if len(items) == 1 and items[0]['spec'].get('element', {}).get('name') == TOPOLOGY:
-                    rows.remove(row)
-                    break
-            else:
-                raise ValueError('Unexpected topology layout')
-        first = dashboard['spec']['layout']['spec']['rows'][0]['spec']
-        keys = [item['spec']['element']['name'] for item in first['layout']['spec']['items']]
-        elements = dashboard['spec']['elements']
-        if all(elements[k]['spec']['vizConfig']['group'] == 'marcusolsson-dynamictext-panel' for k in keys):
-            dashboard['spec']['layout']['spec']['rows'].pop(0)
-            for key in keys:
-                del elements[key]
     spec = dashboard['spec']
     rows = spec['layout']['spec']['rows']
+    elements = spec['elements']
+    # Older renders could prepend multiple card and topology rows to the template.
+    generated = set()
+    while rows:
+        layout = rows[0]['spec']['layout']
+        keys = [item['spec']['element']['name'] for item in layout['spec']['items']]
+        if keys != [TOPOLOGY] and not (
+            layout['kind'] == 'AutoGridLayout' and all(
+                re.fullmatch(r'panel-[0-9]{5,}', key)
+                and (key not in elements or elements[key]['spec']['vizConfig']['group'] == 'marcusolsson-dynamictext-panel')
+                for key in keys
+            )
+        ):
+            break
+        generated.update(keys)
+        rows.pop(0)
+    if not rows:
+        raise ValueError('Missing device comparison layout')
+    for key in generated:
+        elements.pop(key, None)
     rows[0]['spec'].update(title='指标对比', collapse=True, hideHeader=False)
     items = []
     devices = list(registrations(targets, registry))
@@ -201,8 +202,8 @@ def main():
         spec['elements'][key] = dict(kind='Panel', spec=dict(id=number, title='', transparent=True,
                                                            links=[], data=data, vizConfig=viz))
         items.append(dict(kind='AutoGridLayoutItem', spec=dict(element=dict(kind='ElementReference', name=key))))
-    grid = dict(kind='AutoGridLayout', spec=dict(columnWidthMode='custom', columnWidth=370,
-                rowHeightMode='custom', rowHeight=263, maxColumnCount=2, items=items))
+    grid = dict(kind='AutoGridLayout', spec=dict(columnWidthMode='custom', columnWidth=330,
+                rowHeightMode='custom', rowHeight=263, maxColumnCount=4, items=items))
     rows.insert(0, dict(kind='RowsLayoutRow', spec=dict(title='', collapse=False, hideHeader=True, layout=grid)))
     spec['elements'][TOPOLOGY] = topology(devices)
     item = dict(kind='AutoGridLayoutItem', spec=dict(element=dict(kind='ElementReference', name=TOPOLOGY)))

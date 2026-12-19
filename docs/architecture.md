@@ -18,14 +18,9 @@ Prometheus 读取 targets/hosts*.local.yml 和 targets/network*.local.yml。每�
 Grafana
 ├── 00 · 基础设施总览
 ├── 01 · Network
-│   ├── 网络总览
-│   ├── 网络拓扑（可选）
-│   ├── 网络质量
-│   ├── 公网连通性
-│   ├── 宽带与运营商
-│   ├── 互联网服务质量
-│   ├── 网络故障复盘
-│   └── DNS 解析
+│   ├── 01 · 网络总览（含可选动态拓扑）
+│   ├── 02 · 网络质量（ICMP、宽带、公网、DNS、HTTPS）
+│   └── 03 · 故障复盘
 ├── 02 · Services
 │   ├── 服务总览
 │   ├── HTTP / HTTPS
@@ -50,13 +45,13 @@ Grafana
 
 首页和分类总览在 `grafana/dashboards/` 维护。设备详情保存在 `devices/<设备类型>/dashboard.json`，由 Compose 挂载到「03 · Devices」。同类型主机共用一张详情页，通过主机选择器切换。新增同类设备时只需配置采集目标，无需按主机复制仪表盘。
 
-### Canvas 网络拓扑
+### 动态网络拓扑
 
-可用 Ruby 运行 `ruby scripts/render-topology.rb <私有配置目录>`，将 JSON 输出保存到 `grafana/dashboards/network/topology.local.json`。该文件由 Git 忽略。生成器读取同目录的 hosts.yml、network.yml 和 topology.yml，也兼容 .local.yml 后缀。可用 [示例](../examples/network)验证渲染。在一张画布中按角色分列展示网络基础设施、局域网设备和外部 DNS。
+总览模板位于 `grafana/templates/network-overview.json`。未配置拓扑时部署脚本使用该模板。要嵌入动态拓扑，可用 Ruby 运行 `ruby scripts/render-topology.rb <私有配置目录>`，将 JSON 输出保存到 `grafana/dashboards/network/overview.local.json`。该文件由 Git 忽略。生成器读取同目录的 hosts.yml、network.yml 和 topology.yml，也兼容 .local.yml 后缀。可用 [示例](../examples/network)验证渲染。在一张画布中按角色分列展示网络基础设施、局域网设备和外部 DNS。
 
 - `nodes` 按唯一 ID 索引。每个节点需要 name、role。router、workstation、server 和 monitoring 通过 scope 引用 ping 目标组，或通过 device 引用主机采集目标。可选 ssh 引用单独的服务探测组，dashboard 可指定主机详情 UID。dns 节点通过 scope 和 ping 分别引用 DNS 与 ICMP 目标组。同类目标按清单顺序合并，index 从 0 开始。主机推荐使用 device 和唯一的 hostname 组合定位，避免清单排序改变后跳错设备。hostname 与 index 互斥。SSH 目标可单独指定 ssh_index。
-- `edges` 为连线列表，from、to 引用节点 ID。network 表示从网关到局域网设备的蓝色实线，dns 表示从客户端到解析器的紫色虚线。只按已确认的系统配置定义依赖，不能从主动探测结果推断实际 DNS 设置。
-- 绿点表示成功，红点表示失败，灰点表示无数据。单击设备或指标进入对应详情并沿用时间范围。
+- `edges` 为连线列表，from、to 引用节点 ID。network 表示从网关到局域网设备的蓝色实线，dns 表示从客户端到解析器的紫色连线。只按已确认的系统配置定义依赖，不能从主动探测结果推断实际 DNS 设置。
+- 网络拓扑依赖 Business Charts（`volkovlabs-echarts-panel`）。绿点表示成功，红点表示失败，灰点表示无数据。两端主指标正常时显示流光，端点失败时显示红色虚线，缺少数据时显示灰色虚线。连线只表示配置关系和端点状态，不代表实际流量。启用减少动态效果时停止动画。单击设备或指标进入对应详情并沿用时间范围。
 
 ### 指标解读
 

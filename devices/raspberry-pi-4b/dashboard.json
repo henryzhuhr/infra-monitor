@@ -4028,7 +4028,7 @@
                         },
                         "x": 0,
                         "y": 0,
-                        "width": 24,
+                        "width": 8,
                         "height": 6
                       }
                     },
@@ -4039,10 +4039,10 @@
                           "kind": "ElementReference",
                           "name": "panel-9"
                         },
-                        "x": 0,
-                        "y": 6,
-                        "width": 12,
-                        "height": 8
+                        "x": 8,
+                        "y": 0,
+                        "width": 16,
+                        "height": 6
                       }
                     },
                     {
@@ -4052,7 +4052,7 @@
                           "kind": "ElementReference",
                           "name": "panel-10"
                         },
-                        "x": 12,
+                        "x": 0,
                         "y": 6,
                         "width": 12,
                         "height": 8
@@ -4065,8 +4065,8 @@
                           "kind": "ElementReference",
                           "name": "panel-23"
                         },
-                        "x": 0,
-                        "y": 14,
+                        "x": 12,
+                        "y": 6,
                         "width": 12,
                         "height": 8
                       }
@@ -4078,9 +4078,9 @@
                           "kind": "ElementReference",
                           "name": "panel-11"
                         },
-                        "x": 12,
+                        "x": 0,
                         "y": 14,
-                        "width": 12,
+                        "width": 24,
                         "height": 8
                       }
                     }
@@ -4108,7 +4108,7 @@
                         },
                         "x": 0,
                         "y": 0,
-                        "width": 24,
+                        "width": 8,
                         "height": 6
                       }
                     },
@@ -4119,10 +4119,10 @@
                           "kind": "ElementReference",
                           "name": "panel-24"
                         },
-                        "x": 0,
-                        "y": 6,
-                        "width": 12,
-                        "height": 8
+                        "x": 8,
+                        "y": 0,
+                        "width": 16,
+                        "height": 6
                       }
                     },
                     {
@@ -4132,9 +4132,9 @@
                           "kind": "ElementReference",
                           "name": "panel-25"
                         },
-                        "x": 12,
+                        "x": 0,
                         "y": 6,
-                        "width": 12,
+                        "width": 24,
                         "height": 8
                       }
                     }
@@ -4162,7 +4162,7 @@
                         },
                         "x": 0,
                         "y": 0,
-                        "width": 24,
+                        "width": 8,
                         "height": 6
                       }
                     },
@@ -4173,10 +4173,10 @@
                           "kind": "ElementReference",
                           "name": "panel-13"
                         },
-                        "x": 0,
-                        "y": 6,
-                        "width": 12,
-                        "height": 8
+                        "x": 8,
+                        "y": 0,
+                        "width": 16,
+                        "height": 6
                       }
                     },
                     {
@@ -4186,7 +4186,7 @@
                           "kind": "ElementReference",
                           "name": "panel-26"
                         },
-                        "x": 12,
+                        "x": 0,
                         "y": 6,
                         "width": 12,
                         "height": 8
@@ -4199,8 +4199,8 @@
                           "kind": "ElementReference",
                           "name": "panel-27"
                         },
-                        "x": 0,
-                        "y": 14,
+                        "x": 12,
+                        "y": 6,
                         "width": 12,
                         "height": 8
                       }
@@ -4212,9 +4212,9 @@
                           "kind": "ElementReference",
                           "name": "panel-28"
                         },
-                        "x": 12,
+                        "x": 0,
                         "y": 14,
-                        "width": 12,
+                        "width": 24,
                         "height": 8
                       }
                     }
@@ -4242,7 +4242,20 @@
                         },
                         "x": 0,
                         "y": 0,
-                        "width": 24,
+                        "width": 8,
+                        "height": 6
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-37"
+                        },
+                        "x": 8,
+                        "y": 0,
+                        "width": 16,
                         "height": 6
                       }
                     },
@@ -4264,7 +4277,7 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-37"
+                          "name": "panel-15"
                         },
                         "x": 12,
                         "y": 6,
@@ -4277,22 +4290,9 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-15"
-                        },
-                        "x": 0,
-                        "y": 14,
-                        "width": 12,
-                        "height": 8
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
                           "name": "panel-30"
                         },
-                        "x": 12,
+                        "x": 0,
                         "y": 14,
                         "width": 12,
                         "height": 8
@@ -4305,8 +4305,8 @@
                           "kind": "ElementReference",
                           "name": "panel-16"
                         },
-                        "x": 0,
-                        "y": 22,
+                        "x": 12,
+                        "y": 14,
                         "width": 12,
                         "height": 8
                       }
@@ -4318,9 +4318,9 @@
                           "kind": "ElementReference",
                           "name": "panel-31"
                         },
-                        "x": 12,
+                        "x": 0,
                         "y": 22,
-                        "width": 12,
+                        "width": 24,
                         "height": 8
                       }
                     }
@@ -4348,7 +4348,20 @@
                         },
                         "x": 0,
                         "y": 0,
-                        "width": 24,
+                        "width": 8,
+                        "height": 6
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-17"
+                        },
+                        "x": 8,
+                        "y": 0,
+                        "width": 16,
                         "height": 6
                       }
                     },
@@ -4383,22 +4396,9 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-17"
-                        },
-                        "x": 0,
-                        "y": 14,
-                        "width": 12,
-                        "height": 8
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
                           "name": "panel-32"
                         },
-                        "x": 12,
+                        "x": 0,
                         "y": 14,
                         "width": 12,
                         "height": 8
@@ -4411,8 +4411,8 @@
                           "kind": "ElementReference",
                           "name": "panel-18"
                         },
-                        "x": 0,
-                        "y": 22,
+                        "x": 12,
+                        "y": 14,
                         "width": 12,
                         "height": 8
                       }
@@ -4424,7 +4424,7 @@
                           "kind": "ElementReference",
                           "name": "panel-33"
                         },
-                        "x": 12,
+                        "x": 0,
                         "y": 22,
                         "width": 12,
                         "height": 8
@@ -4437,9 +4437,9 @@
                           "kind": "ElementReference",
                           "name": "panel-34"
                         },
-                        "x": 0,
-                        "y": 30,
-                        "width": 24,
+                        "x": 12,
+                        "y": 22,
+                        "width": 12,
                         "height": 8
                       }
                     }

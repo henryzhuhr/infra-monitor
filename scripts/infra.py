@@ -44,7 +44,7 @@ def prepare(config, stage, profile):
         with (stage / 'topology.local.json').open('w') as out:
             run('ruby', SCRIPTS / 'render-topology.rb', stage, stdout=out)
         (stage / 'topology.local.yml').unlink()
-        print('[INFO] Generated Canvas topology')
+        print('[INFO] Generated network topology')
 
     for folder in (ROOT / 'devices', ROOT / 'grafana/dashboards'):
         for file in folder.rglob('*.json'):

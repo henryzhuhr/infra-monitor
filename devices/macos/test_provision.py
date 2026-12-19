@@ -65,10 +65,16 @@ class ProvisionTest(unittest.TestCase):
         cpu_row = next(i for i, p in enumerate(panels) if p.get('title') == 'CPU · 处理器')
         cpu_summary = panels[cpu_row + 1]
         self.assertEqual(cpu_summary['id'], 5011)
-        self.assertEqual((cpu_summary['gridPos']['w'], cpu_summary['gridPos']['h']), (24, 6))
+        self.assertEqual((cpu_summary['gridPos']['w'], cpu_summary['gridPos']['h']), (8, 6))
         self.assertIn('1 分钟负载', cpu_summary['options']['content'])
         self.assertEqual([p['title'] for p in panels[cpu_row + 2:cpu_row + 4]],
                          ['CPU · 使用率', 'CPU · 各核心使用率'])
+        for index, row in enumerate(panels):
+            if row['type'] == 'row' and not row['collapsed']:
+                card, trend = panels[index + 1:index + 3]
+                self.assertEqual(card['gridPos']['w'], 8)
+                self.assertEqual(trend['type'], 'timeseries')
+                self.assertEqual(trend['gridPos'], dict(x=8, y=card['gridPos']['y'], w=16, h=card['gridPos']['h']))
         occupied = set()
         for panel in panels:
             pos = panel['gridPos']
@@ -112,7 +118,7 @@ class ProvisionTest(unittest.TestCase):
         network = panels[next(i for i, p in enumerate(panels) if p['title'] == '网络与 Wi-Fi') + 1]
         for color in ('#818CF8', '#C4B5FD'):
             self.assertIn(color, network['options']['content'])
-        self.assertEqual(network['gridPos']['w'], 24)
+        self.assertEqual(network['gridPos']['w'], 8)
         for field in ('bandwidth_download', 'bandwidth_upload', 'total_download', 'total_upload',
                       'wifiDetails_RSSI', 'wifiDetails_noise', 'interface_transmitRate'):
             self.assertIn('stats_Network_UsageReader_' + field, network['targets'][0]['expr'])
@@ -150,4 +156,4 @@ class ProvisionTest(unittest.TestCase):
             if panel['type'] == 'row':
                 break
             contents.append(panel['title'])
-        self.assertEqual(contents, ['', '磁盘 · 容量', '磁盘 · 读写速率', '磁盘 · 使用率趋势'])
+        self.assertEqual(contents, ['', '磁盘 · 使用率趋势', '磁盘 · 容量', '磁盘 · 读写速率'])
