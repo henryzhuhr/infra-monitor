@@ -1,5 +1,6 @@
 """Compare the same HTTPS request over direct and proxy-only connections."""
 import json
+import random
 import ssl
 import threading
 import time
@@ -36,26 +37,45 @@ def probe(host, path, route):
             'connect_seconds': connected, 'duration_seconds': time.monotonic() - start}
 
 
-def schedule(targets, tick):
+def delay(interval):
+    return random.randint(max(60, interval * 9 // 10), min(300, interval * 11 // 10))
+
+
+def schedule(targets):
+    now = time.monotonic()
+    jobs = []
     for index, target in enumerate(targets):
         host, path, scope, *meta = target
         interval, group, name = meta or (300, '其他', host)
-        if tick % interval == 0:
-            yield index, host, path, scope, interval, group, name
+        # Randomize the initial phase independently of subsequent intervals.
+        jobs.append([now + random.uniform(0, 60), index, host, path, scope, interval, group, name])
+    return jobs
 
 
-def sample(pool, targets, tick, cache):
-    pending = {}
-    for index, host, path, scope, interval, group, name in schedule(targets, tick):
+def sample(pool, jobs, pending, cache):
+    now = time.monotonic()
+    for index, (keys, interval) in list(pending.items()):
+        if not all(f.done() for f in keys.values()):
+            continue
+        expires = time.time() + interval + 120
+        for key, future in keys.items():
+            cache[key] = dict(future.result(), valid_until_seconds=expires)
+        del pending[index]
+
+    # Start at most one pair per tick, with four pairs in flight at most.
+    job = min((j for j in jobs if j[1] not in pending), default=None)
+    if job and job[0] <= now and len(pending) < 4:
+        _, index, host, path, scope, interval, group, name = job
+        job[0] = now + delay(interval)
+        keys = {}
         for route in ('DIRECT', 'SG'):
             labels = dict(site=host, scope=scope, route=route, category=group, service=name,
                           position=str(index), interval=str(interval))
             key = ','.join(f'{k}={json.dumps(v, ensure_ascii=False)}' for k, v in labels.items())
-            pending[key] = pool.submit(probe, host, path, route), interval
-    for key, (future, interval) in pending.items():
-        values = future.result()
-        values['valid_until_seconds'] = time.time() + interval + 120
-        cache[key] = values
+            keys[key] = pool.submit(probe, host, path, route)
+        pending[index] = keys, interval
+    if not cache:
+        return b''
     lines = [f'egress_{name}{{{key}}} {value}' for key, values in cache.items() for name, value in values.items()]
     lines.append(f'egress_timestamp_seconds {time.time()}')
     return ('\n'.join(lines) + '\n').encode()
@@ -78,10 +98,8 @@ if __name__ == '__main__':
     targets = json.loads(Path('/app/targets.json').read_text())
     server = HTTPServer(('0.0.0.0', 9187), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    tick, cache = 0, {}
-    with ThreadPoolExecutor(max_workers=10) as pool:
+    jobs, pending, cache = schedule(targets), {}, {}
+    with ThreadPoolExecutor(max_workers=8) as pool:
         while True:
-            started = time.monotonic()
-            snapshot = sample(pool, targets, tick, cache)
-            tick += 60
-            time.sleep(max(1, 60 - (time.monotonic() - started)))
+            snapshot = sample(pool, jobs, pending, cache)
+            time.sleep(1)

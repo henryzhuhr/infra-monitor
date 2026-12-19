@@ -55,6 +55,7 @@ uv run --locked --no-dev ./scripts/deploy.sh
 | [Raspberry Pi 4B](devices/raspberry-pi-4b/README.md) | 可选的温度、电压、时钟和供电监测 |
 | [Jetson Orin Nano](devices/jetson/README.md) | 轻量采集风扇、芯片温度、功耗和资源压力 |
 | [网络探测](prometheus/targets/network.yml.example) | 示例地址仅用于说明，复制后替换为获授权的目标 |
+| [家庭出口质量对比](scripts/egress/README.md) | 可选。导入 Clash / Mihomo YAML 中的一个 Hysteria2 节点，在 Grafana 对比直连和代理的历史表现 |
 
 [架构与采样](docs/architecture.md) · [Grafana 目录规划](docs/architecture.md#grafana-目录规划) · [部署与更新](docs/deployment.md) · [故障复盘](docs/troubleshooting.md)
 

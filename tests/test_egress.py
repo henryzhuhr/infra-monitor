@@ -32,4 +32,27 @@ class EgressTest(unittest.TestCase):
         catalog = json.loads((ROOT / 'services.json').read_text())
         sites = expand([['github.com', '/robots.txt', 'overseas']], catalog)
         self.assertIn(['github.com', '/robots.txt', 'overseas', 180, '开发', 'GitHub'], sites)
-        self.assertEqual([len(list(schedule(sites, t))) for t in (0, 60, 180, 300)], [30, 7, 17, 20])
+        jobs = schedule(sites)
+        self.assertEqual(len(jobs), 30)
+        self.assertEqual({job[5] for job in jobs}, {60, 180, 300})
+        delay = schedule.__globals__['delay']
+        for interval, low, high in [(60, 60, 66), (180, 162, 198), (300, 270, 300)]:
+            with patch('random.randint', side_effect=lambda a, b: (a, b)):
+                self.assertEqual(delay(interval), (low, high))
+
+    def test_stagger_pairs(self):
+        from concurrent.futures import Future
+        module = runpy.run_path(str(ROOT / 'probe.py'))
+        jobs = module['schedule']([['example.org', '/', 'public']] * 5)
+        for job in jobs:
+            job[0] = 0
+        pool, pending, cache = Mock(), {}, {}
+        pool.submit.side_effect = lambda *args: Future()
+        for count in (1, 2, 3, 4, 4):
+            self.assertFalse(module['sample'](pool, jobs, pending, cache))
+            self.assertEqual(len(pending), count)
+        self.assertEqual([call.args[-1] for call in pool.submit.call_args_list], ['DIRECT', 'SG'] * 4)
+        for future in pending[0][0].values():
+            future.set_result({'success': 1})
+        self.assertEqual(module['sample'](pool, jobs, pending, cache).count(b'egress_success'), 2)
+        self.assertEqual(set(pending), {1, 2, 3, 4})
