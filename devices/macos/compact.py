@@ -96,15 +96,21 @@ def summary(title, fields, limits):  # noqa: C901
                'border:1px solid #36C5D855;border-radius:14px">'
                '<span style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:3px 10px;margin-bottom:9px">'
                f'<b style="font-size:clamp(15px,2.5vw,19px);overflow-wrap:anywhere;color:#36C5D8">{safe_title}</b><span style="white-space:nowrap">'
-               '{{#if online}}<b style="color:#73BF69">● 在线</b>{{else}}暂无上报{{/if}}' + age + '</span></span>'
+               '{{#if online}}<b style="color:#73BF69"><span class="device-live" aria-hidden="true"></span> 在线</b>{{else}}暂无上报{{/if}}' + age + '</span></span>'
                '{{#if online}}<span style="display:flex;flex-wrap:wrap;gap:clamp(4px,1vw,12px) 24px">' + body + '</span>'
                '<span style="display:flex;flex-wrap:wrap;gap:5px 10px;justify-content:space-between;'
                'border-top:1px solid #80808040;margin-top:10px;padding-top:8px">' + ''.join(details) +
                '</span>{{else}}暂无实时读数，请查看下方历史趋势{{/if}}</div>')
     return (' or '.join(parts), dict(renderMode='everyRow', editor=dict(language='html', format='auto'),
                                     content=content, defaultContent='暂无数据',
-                                    styles='.dt-row { padding:0; width:100%; }',
+                                    styles=LIVE_CSS + '.dt-row { padding:0; width:100%; }',
                                     afterRender=NODE_SUMMARY_FIT))
+
+
+LIVE_CSS = """ .device-live{display:inline-block;position:relative;width:.72em;height:.72em;border-radius:50%;background:currentColor;vertical-align:.02em}
+.device-live::after{content:'';position:absolute;inset:0;border-radius:50%;background:currentColor;animation:devicePulse 2.2s ease-out infinite}
+@keyframes devicePulse{from{transform:scale(1);opacity:.7}to{transform:scale(2.55);opacity:0}}
+@media(prefers-reduced-motion:reduce){.device-live::after{animation:none;display:none}}"""
 
 
 # Only the single-card AutoGrid row should follow the wrapped content height.
@@ -140,11 +146,7 @@ return () => {
 
 def mac_overview(title, age, bars, readings):
     # The panel can be much narrower than the viewport when Grafana's sidebars are open.
-    styles = """
- .device-live{display:inline-block;position:relative;width:.72em;height:.72em;border-radius:50%;background:currentColor;vertical-align:.02em}
-.device-live::after{content:'';position:absolute;inset:0;border-radius:50%;background:currentColor;animation:devicePulse 2.2s ease-out infinite}
-@keyframes devicePulse{from{transform:scale(1);opacity:.7}to{transform:scale(2.55);opacity:0}}
-@media(prefers-reduced-motion:reduce){.device-live::after{animation:none;display:none}}
+    styles = LIVE_CSS + """
     .mac-overview { container-type:inline-size; }
     .mac-card {
       display:flex; flex-direction:column; justify-content:space-between;

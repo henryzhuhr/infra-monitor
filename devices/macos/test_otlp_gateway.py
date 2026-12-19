@@ -77,9 +77,10 @@ class GatewayTest(unittest.TestCase):
             'sensor_key': 'Average CPU', 'sensor_name': 'Average CPU', 'sensor_unit': '°C',
             'device': 'air', 'job': 'macos_sensors',
         }
-        points = [{'timeUnixNano': str(time.time_ns()), 'asDouble': value, 'attributes': [
+        start = time.time_ns() - 2_000_000
+        points = [{'timeUnixNano': str(start + i * 1_000_000), 'asDouble': value, 'attributes': [
             {'key': key, 'value': {'stringValue': item}} for key, item in attributes.items()]}
-            for value in (40.0, 41.0)]
+            for i, value in enumerate((40.0, 41.0))]
         payload['_sensorPayload'] = {'resourceMetrics': [{'scopeMetrics': [{'metrics': [
             {'name': 'stats_sensor_reading', 'gauge': {'dataPoints': points}},
         ]}]}]}

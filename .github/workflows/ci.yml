@@ -38,6 +38,8 @@ jobs:
         run: |
           uv run --locked python -m compileall -q devices scripts
           uv run --locked python -m unittest discover -s tests
+          uv run --locked python -m unittest discover -s devices/macos
+          uv run --locked python -m unittest discover -s scripts
           uv run --locked scripts/infra.py check --config examples/network
       - name: Test a clean deployment and metric collection
         run: |
