@@ -1,0 +1,32 @@
+name: infra-egress
+services:
+  mihomo:
+    image: metacubex/mihomo:v1.19.15@sha256:da91cd45f1c96fe964982d7bcf3e7252d122022c65694365f3cd36c76e2d2ebd
+    user: "${EGRESS_UID:-1000}:${EGRESS_GID:-1000}"
+    command: ["-d", "/tmp", "-f", "/etc/mihomo/config.yaml"]
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ../../local/egress/config.yaml:/etc/mihomo/config.yaml:ro
+    networks:
+      default:
+        aliases: [egress-monitor]
+  probe:
+    image: python:3.13-alpine
+    user: "${EGRESS_UID:-1000}:${EGRESS_GID:-1000}"
+    network_mode: service:mihomo
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["python", "-B", "/app/probe.py"]
+    volumes:
+      - ./probe.py:/app/probe.py:ro
+      - ../../local/egress/targets.json:/app/targets.json:ro
+networks:
+  default:
+    external: true
+    name: ${MONITOR_NETWORK:-home-monitor_default}

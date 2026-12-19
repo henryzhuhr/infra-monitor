@@ -10,6 +10,54 @@
   },
   "panels": [
     {
+      "id": 901,
+      "title": "$service · 直连与 SG 历史对比",
+      "type": "volkovlabs-echarts-panel",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "home-prom"
+      },
+      "description": "上方为成功请求耗时，下方为两条路径的状态。点按或悬停查看同一时刻的响应和耗时。长时间范围按查询步长采样。",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 11
+      },
+      "maxDataPoints": 2500,
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "egress_http_status{service=~\"${service:regex}\"} and (egress_valid_until_seconds > time())",
+          "instant": false,
+          "range": true,
+          "interval": "1m"
+        },
+        {
+          "refId": "B",
+          "expr": "egress_duration_seconds{service=~\"${service:regex}\"} and (egress_valid_until_seconds > time())",
+          "instant": false,
+          "range": true,
+          "interval": "1m"
+        },
+        {
+          "refId": "C",
+          "expr": "egress_timeout{service=~\"${service:regex}\"} and (egress_valid_until_seconds > time())",
+          "instant": false,
+          "range": true,
+          "interval": "1m"
+        }
+      ],
+      "options": {
+        "editorMode": "code",
+        "getOption": "const routes=['DIRECT','SG'], names=['直连','SG'], colors=['#72acff','#55d8a2'];\nconst points=new Map();\nfor(const frame of context.panel.data.series){\n  const times=frame.fields.find(f=>f.type==='time')?.values;\n  if(!times)continue;\n  for(const f of frame.fields){\n    const route=routes.indexOf(f.labels?.route);\n    if(route<0 || f.type!=='number')continue;\n    times.forEach((t,k)=>{\n      if(!points.has(t))points.set(t,[{},{}]);\n      const value=f.values[k];\n      if(Number.isFinite(value))points.get(t)[route][frame.refId]=value;\n    });\n  }\n}\nconst range=context.panel.data.timeRange;\nconst from=+range.from,to=+range.to;\nconst stamps=[...points.keys()].sort((a,b)=>a-b);\nconst step=stamps.length>1?stamps[1]-stamps[0]:Math.max(60000,Math.ceil((to-from)/2500));\nconst times=[];\nfor(let t=stamps.length?stamps[0]-Math.floor((stamps[0]-from)/step)*step:from;t<=to;t+=step) times.push(t);\nconst data=times.map(t=>points.get(t)||[{},{}]);\nconst fmt=t=>new Date(t).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});\nfunction status({A:code,B:sec,C:timeout}){\n  if(code==null)return ['无数据','#38414d'];\n  if(!code)return [timeout?'超时':'连接失败','#ff6679'];\n  if(code>=400||code<200)return ['HTTP '+code,code<500?'#ff9d50':'#ff6679'];\n  return [(sec>=1.5?'缓慢 ':'')+'HTTP '+code,sec>=1.5?'#f8ce60':'#50d5a5'];\n}\nconst small=context.panel.chart.getWidth()<540;\nconst detail=(r,k)=>{\n  const v=data[k][r];\n  return names[r]+'  '+status(v)[0]+(v.B==null?'':'  '+Math.round(v.B*1000)+' ms');\n};\nconst tip=items=>{\n  const k=items[0]?.dataIndex;\n  return k==null?'':[fmt(times[k]),detail(0,k),detail(1,k)].join('\\n');\n};\nconst grids=[{top:48,bottom:136},{bottom:88,height:22},{bottom:58,height:22}].map(g=>({...g,left:48,right:18}));\nconst axis=grids.map((_,i)=>({type:'category',data:times,gridIndex:i,axisLine:{show:false},axisTick:{show:false},\n  axisPointer:{show:true,label:{show:false}},axisLabel:{show:i===2,color:'#a4b3c6',fontSize:11,hideOverlap:true,\n    interval:Math.max(0,Math.floor(times.length/(small?3:6))-1),formatter:v=>to-from>86400000?fmt(+v).slice(0,5):fmt(+v).slice(-5)}}));\nconst lines=names.map((name,r)=>({name,type:'line',showSymbol:false,connectNulls:false,step:'end',\n  lineStyle:{width:1.6},itemStyle:{color:colors[r]},data:data.map(pair=>{\n    const v=pair[r];return v.A>=200&&v.A<400&&v.B!=null?Math.round(v.B*1000):null;\n  })}));\nconst bars=names.map((name,r)=>({name:name+'状态',type:'bar',xAxisIndex:r+1,yAxisIndex:r+1,barWidth:'105%',barMinWidth:1,\n  data:data.map(pair=>({value:1,itemStyle:{color:status(pair[r])[1]}}))}));\nreturn {animation:false,grid:grids,xAxis:axis,yAxis:[\n  {type:'value',min:0,splitNumber:4,axisLabel:{color:'#a4b3c6'},splitLine:{lineStyle:{color:'#37404a'}}},\n  ...names.map((name,r)=>({gridIndex:r+1,type:'value',min:0,max:1,show:false}))],\n  legend:{data:names,top:0,selectedMode:false,textStyle:{color:'#cad4e2'}},\n  graphic:[...names.map((name,r)=>({type:'text',left:5,bottom:93-r*30,style:{text:name,fill:colors[r],font:'12px sans-serif'}})),{type:'text',top:8,left:5,style:{text:'ms',fill:'#a4b3c6'}},\n    {type:'text',bottom:4,left:'center',style:{text:'绿 正常   黄 慢   橙 4xx   红 失败   灰 缺数',font:'11px sans-serif',fill:'#adb9ca'}}],\n  axisPointer:{link:[{xAxisIndex:'all'}]},tooltip:{trigger:'axis',triggerOn:'mousemove|click',confine:true,renderMode:'richText',formatter:tip,textStyle:{fontSize:12}},series:[...lines,...bars]};\n"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
       "type": "stat",
       "title": "当前判断",
       "description": "仅判断本地网关、国内公网与公共 DNS。海外站点及中间跳单独观察。",
@@ -135,7 +183,7 @@
       "id": 1,
       "gridPos": {
         "x": 0,
-        "y": 0,
+        "y": 11,
         "w": 6,
         "h": 4
       }
@@ -183,7 +231,7 @@
       "id": 2,
       "gridPos": {
         "x": 6,
-        "y": 0,
+        "y": 11,
         "w": 6,
         "h": 4
       }
@@ -231,7 +279,7 @@
       "id": 3,
       "gridPos": {
         "x": 12,
-        "y": 0,
+        "y": 11,
         "w": 6,
         "h": 4
       }
@@ -291,7 +339,7 @@
       "id": 4,
       "gridPos": {
         "x": 18,
-        "y": 0,
+        "y": 11,
         "w": 6,
         "h": 4
       }
@@ -390,7 +438,7 @@
       "id": 5,
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 15,
         "w": 24,
         "h": 4
       }
@@ -459,7 +507,7 @@
       "id": 6,
       "gridPos": {
         "x": 0,
-        "y": 8,
+        "y": 19,
         "w": 24,
         "h": 5
       }
@@ -528,7 +576,7 @@
       "id": 7,
       "gridPos": {
         "x": 0,
-        "y": 13,
+        "y": 24,
         "w": 24,
         "h": 5
       }
@@ -597,7 +645,7 @@
       "id": 8,
       "gridPos": {
         "x": 0,
-        "y": 18,
+        "y": 29,
         "w": 24,
         "h": 5
       }
@@ -666,7 +714,7 @@
       "id": 9,
       "gridPos": {
         "x": 0,
-        "y": 23,
+        "y": 34,
         "w": 24,
         "h": 5
       }
@@ -735,7 +783,7 @@
       "id": 10,
       "gridPos": {
         "x": 0,
-        "y": 28,
+        "y": 39,
         "w": 24,
         "h": 5
       }
@@ -804,7 +852,7 @@
       "id": 11,
       "gridPos": {
         "x": 0,
-        "y": 33,
+        "y": 44,
         "w": 24,
         "h": 10
       }
@@ -827,5 +875,27 @@
       "includeVars": false,
       "icon": "dashboard"
     }
-  ]
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "type": "query",
+        "label": "出口服务",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "home-prom"
+        },
+        "query": "label_values(egress_http_status{service!=\"\"}, service)",
+        "refresh": 1,
+        "sort": 1,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "GitHub",
+          "value": "GitHub"
+        }
+      }
+    ]
+  }
 }

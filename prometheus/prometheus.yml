@@ -35,3 +35,6 @@ scrape_configs:
     scrape_interval: 60s
     file_sd_configs:
       - files: ["targets/macos*.local.yml"]
+  - job_name: egress
+    file_sd_configs:
+      - files: ["targets/egress*.local.yml"]
