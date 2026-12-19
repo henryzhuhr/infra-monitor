@@ -267,7 +267,7 @@ def grouped_panels(panels, device):
         ('GPU · 图形处理器', ['GPU 使用率', 'GPU 温度'],
          ['GPU · 使用率', 'GPU · 帧率', 'GPU · 内存占用']),
         ('内存', ['内存使用率'], ['内存 · 使用明细', '内存 · 交换空间', '内存 · 压力']),
-        ('磁盘', ['磁盘使用率'], ['磁盘 · 容量', '磁盘 · 读写速率', '磁盘 · 使用率趋势']),
+        ('磁盘', ['磁盘使用率'], ['磁盘 · 使用率趋势', '磁盘 · 容量', '磁盘 · 读写速率']),
         ('网络与 Wi-Fi', ['下载速率', '上传速率'], ['网络 · 实时速率', 'Wi-Fi · 信号与噪声']),
         ('电池与电源', ['电池电量', '电池温度', '电池健康度', '循环次数'],
          ['电池 · 电量与健康度', '温度 · CPU 与电池', '电源 · 功率', '电池 · 容量']),
@@ -329,7 +329,12 @@ def grouped_panels(panels, device):
                            options=dict(legend=dict(showLegend=False)))
             trends[:0] = [history, memory_details(gauge['datasource'], device, segments['内存使用率'],
                                                   source('内存 · 使用明细'))]
-        chart_y = y + (readings[0]['gridPos']['h'] if readings else 0)
+        if readings:
+            readings[0]['gridPos'].update(w=8, h=6)
+            primary = trends.pop(0)
+            primary['gridPos'] = dict(x=8, y=y, w=16, h=6)
+            readings.append(primary)
+        chart_y = y + (6 if readings else 0)
         height = 11 if name == '传感器' else 8
         for i, item in enumerate(trends):
             width = 24 if i == len(trends) - 1 and i % 2 == 0 else 12

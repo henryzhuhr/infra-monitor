@@ -1,6 +1,6 @@
 {
   "uid": "wan-review",
-  "title": "网络故障复盘",
+  "title": "03 · 故障复盘",
   "schemaVersion": 39,
   "timezone": "browser",
   "refresh": "15s",
@@ -813,40 +813,16 @@
   "links": [
     {
       "type": "link",
-      "title": "网络总览",
-      "url": "/d/network-overview",
+      "title": "01 · 网络总览",
+      "url": "/d/network-overview/_",
       "keepTime": true,
       "includeVars": false,
       "icon": "dashboard"
     },
     {
       "type": "link",
-      "title": "公网连通性",
-      "url": "/d/wan-public",
-      "keepTime": true,
-      "includeVars": false,
-      "icon": "dashboard"
-    },
-    {
-      "type": "link",
-      "title": "宽带与运营商",
-      "url": "/d/wan-uplink",
-      "keepTime": true,
-      "includeVars": false,
-      "icon": "dashboard"
-    },
-    {
-      "type": "link",
-      "title": "互联网服务质量",
-      "url": "/d/wan-https",
-      "keepTime": true,
-      "includeVars": false,
-      "icon": "dashboard"
-    },
-    {
-      "type": "link",
-      "title": "DNS 解析",
-      "url": "/d/dns-detail",
+      "title": "02 · 网络质量",
+      "url": "/d/home-monitor/_",
       "keepTime": true,
       "includeVars": false,
       "icon": "dashboard"

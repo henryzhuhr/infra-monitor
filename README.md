@@ -15,7 +15,7 @@
 | --- | --- |
 | 是主机离线还是外网异常？ | 打开网络故障复盘，比较 LAN、ICMP、DNS 和 HTTPS 的失败时间 |
 | 哪个设备接近资源上限？ | 在设备总览对比 CPU、GPU、内存、磁盘和最高温度 |
-| 想看某台设备的详情？ | 从 Canvas 网络拓扑点击节点，保留当前时间范围 |
+| 想看某台设备的详情？ | 从网络总览的动态拓扑点击节点，保留当前时间范围 |
 | 换机器如何恢复？ | 备份独立配置目录和数据卷，再按部署指南还原 |
 
 监控中心使用 Docker Compose 运行 Grafana、Prometheus、Blackbox Exporter 和 Node Exporter。默认保留最多 30 天或 5 GB 的指标，先达到的限制生效。
@@ -87,7 +87,7 @@ uv run --locked scripts/infra.py --help
 
 | 项目 | 在 infra-monitor 中的用途 |
 | --- | --- |
-| [Grafana](https://github.com/grafana/grafana) | 展示仪表盘和 Canvas 网络拓扑 |
+| [Grafana](https://github.com/grafana/grafana) | 展示仪表盘和动态网络拓扑 |
 | [Prometheus](https://github.com/prometheus/prometheus) | 采集、存储和查询时序指标，计算监控规则 |
 | [Node Exporter](https://github.com/prometheus/node_exporter) | 提供 Linux 主机指标，通过 textfile 采集器读取自定义指标 |
 | [Blackbox Exporter](https://github.com/prometheus/blackbox_exporter) | 执行 ICMP、DNS、TCP 和 HTTP(S) 探测 |

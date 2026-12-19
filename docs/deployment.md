@@ -33,7 +33,7 @@ uv run --locked scripts/infra.py check --config "$HOME/my-infra-config"
 
 目录可放在项目外的本机目录或云盘。支持 hosts.yml、network.yml、topology.yml，兼容同名的 .local.yml。每类只允许一个文件，主机清单必填。网络清单可选，显式写入 [] 可清空主网络清单。使用拓扑时需要网络清单。省略可选文件会保留目标机上的对应配置，其他目标分片和已启用的预设独立维护。提供主机清单的首次部署不会额外启用基础公网预设。
 
-仅传输主机清单、网络清单、生成的 Canvas JSON 和显式选择的设备覆盖文件。不会同步目录中的 .env、证书或其他文件。密码在部署机项目下独立管理。不要将凭据嵌入目标或标签。配置目录内的文件应来自可信来源。
+仅传输主机清单、网络清单、生成的 网络拓扑 JSON 和显式选择的设备覆盖文件。不会同步目录中的 .env、证书或其他文件。密码在部署机项目下独立管理。不要将凭据嵌入目标或标签。配置目录内的文件应来自可信来源。
 
 ```sh
 # 本地部署，也可使用 ./scripts/deploy.sh --config 路径
@@ -103,7 +103,7 @@ sudo systemctl enable --now infra-wan.timer
 
 ## 从中文仪表盘目录升级
 
-升级前备份原来的 `grafana/dashboards/01 · 网络监控/topology.local.json`（如存在）。升级后将其移至 `grafana/dashboards/network/topology.local.json`，或从私有配置重新生成。若使用树莓派配置副本，请先对比并合并新版 `devices/raspberry-pi-4b/compose.yaml` 到 `compose.override.yaml`。如需沿用中文文件夹，在启动前按[目录说明](architecture.md)修改 YAML 中的 `folder`。旧部署若已有同名文件夹，升级前请核对其 UID，沿用原 UID 可避免与新配置冲突。
+升级前备份原来的 `grafana/dashboards/01 · 网络监控/topology.local.json`（如存在）。将旧版独立拓扑文件移出 Grafana 目录，使用私有配置重新生成 `grafana/dashboards/network/overview.local.json`。请勿直接复用旧版独立拓扑文件。若使用树莓派配置副本，请先对比并合并新版 `devices/raspberry-pi-4b/compose.yaml` 到 `compose.override.yaml`。如需沿用中文文件夹，在启动前按[目录说明](architecture.md)修改 YAML 中的 `folder`。旧部署若已有同名文件夹，升级前请核对其 UID，沿用原 UID 可避免与新配置冲突。
 
 恢复旧树莓派备份时，标准覆盖文件会在内存中迁移到新版挂载路径，原备份保持不变。若旧路径出现在自定义覆盖文件中，恢复会在写入前中止。复制整个备份目录到 `local/backups/` 下未占用的有效备份编号，参考新版树莓派配置合并副本中的 `compose.override.yaml`，保留自定义设置，再用副本编号恢复。
 
